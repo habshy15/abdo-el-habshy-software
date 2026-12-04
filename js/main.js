@@ -376,7 +376,6 @@ function detailHTML(app) {
           ${big()}
           ${shots.length ? `<button class="btn btn-ghost" data-magnetic data-open-gallery>شوف الصور</button>` : ""}
         </div>
-        ${app.downloadUrl && !app.signed ? `<p class="d-note">💡 أول مرة تفتح البرنامج ممكن ويندوز يقول <b dir="ltr">Windows protected your PC</b> — ده طبيعي للبرامج الجديدة. دوس <b dir="ltr">More info</b> وبعدين <b dir="ltr">Run anyway</b>.</p>` : ""}
         ${app.sha256 ? `<div class="hash"><span>بصمة الملف <b dir="ltr">SHA-256</b> — علشان تتأكد إن الملف هو نفسه ومحدش عدّل فيه:</span><code dir="ltr" title="دوس للنسخ" data-copy="${esc(app.sha256)}">${esc(app.sha256)}</code></div>` : ""}
       </div>
     </header>
