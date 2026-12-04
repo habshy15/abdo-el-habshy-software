@@ -12,8 +12,8 @@ function lathe(points, seg) {
 /* ---------- piece builders (height ≈ 1–2.2 units) ---------- */
 function makePiece(type, mat, seg) {
   const g = new THREE.Group();
-  const add = (geo, y = 0, x = 0, z = 0) => {
-    const m = new THREE.Mesh(geo, mat);
+  const add = (geo, y = 0, x = 0, z = 0, material = mat) => {
+    const m = new THREE.Mesh(geo, material);
     m.position.set(x, y, z);
     m.castShadow = true;
     g.add(m);
@@ -51,8 +51,28 @@ function makePiece(type, mat, seg) {
     }
     case "king":
       add(lathe([...BASE, [0.32, 0.42], [0.2, 1.35], [0.38, 1.42], [0.38, 1.48], [0.24, 1.55], [0.35, 1.82], [0.2, 1.88], [0, 1.88]], seg));
-      add(new THREE.BoxGeometry(0.11, 0.46, 0.11), 2.1);
-      add(new THREE.BoxGeometry(0.32, 0.11, 0.11), 2.14);
+    {
+      // تاج ذهبي بدل الصليب
+      const gold = new THREE.MeshStandardMaterial({ color: 0xe3c46f, metalness: 0.95, roughness: 0.22, emissive: 0x2a1d00, envMapIntensity: 1.3 });
+      const pearl = new THREE.MeshStandardMaterial({ color: 0xfff6e0, metalness: 0.1, roughness: 0.15 });
+      const ruby = new THREE.MeshStandardMaterial({ color: 0x2ee59d, metalness: 0.3, roughness: 0.1, emissive: 0x0b5a38 });
+      add(new THREE.CylinderGeometry(0.37, 0.33, 0.16, seg), 1.96, 0, 0, gold);           // حلقة التاج
+      add(new THREE.TorusGeometry(0.36, 0.025, 8, seg), 2.04, 0, 0, gold).rotation.x = Math.PI / 2;
+      add(new THREE.SphereGeometry(0.25, seg, seg / 2, 0, Math.PI * 2, 0, Math.PI / 2), 2.0, 0, 0, gold).scale.set(1, 0.9, 1); // قبة
+      const spike = new THREE.ConeGeometry(0.07, 0.28, 12);
+      const bead = new THREE.SphereGeometry(0.05, 12, 8);
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, r = 0.33;
+        const c = add(spike, 2.17, Math.cos(a) * r, Math.sin(a) * r, gold);
+        c.rotation.z = -Math.cos(a) * 0.18;   // مايلة لبره شوية
+        c.rotation.x = Math.sin(a) * 0.18;
+        add(bead, 2.33, Math.cos(a) * (r + 0.03), Math.sin(a) * (r + 0.03), pearl);
+        if (i % 2 === 0) add(new THREE.SphereGeometry(0.04, 10, 8), 1.96, Math.cos(a + 0.4) * 0.37, Math.sin(a + 0.4) * 0.37, ruby); // جواهر على الحلقة
+      }
+      add(new THREE.SphereGeometry(0.06, 12, 8), 2.25, 0, 0, gold);                        // قاعدة الجوهرة
+      add(new THREE.OctahedronGeometry(0.09, 0), 2.38, 0, 0, ruby).scale.set(1, 1.4, 1);    // جوهرة فوق
+    }
       break;
     case "knight": {
       add(lathe([...BASE, [0.36, 0.4], [0.32, 0.5], [0, 0.5]], seg));
