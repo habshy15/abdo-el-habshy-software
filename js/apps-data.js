@@ -46,6 +46,9 @@ window.SITE = {
       home_bottom: "",    // تحت شبكة التطبيقات
       detail_mid: "",     // صفحة التطبيق: بعد المميزات
       detail_bottom: "",  // صفحة التطبيق: قبل "تطبيقات تانية"
+      play_left: "",      // صفحة اللعب أونلاين: بانر طولي شمال (شاشات كبيرة بس)
+      play_right: "",     // صفحة اللعب أونلاين: بانر طولي يمين (شاشات كبيرة بس)
+      play_bottom: "",    // صفحة اللعب أونلاين: تحت اللعبة (كل الشاشات)
     },
   },
 };
@@ -77,6 +80,19 @@ window.APPS = [
     // مثال GitHub Releases:
     // "https://github.com/<USERNAME>/shatranga/releases/download/v1.0.0/Shatranga-Setup-1.0.0.exe"
     downloadUrl: "https://github.com/habshy15/shatranga/releases/download/v1.0.0/Shatranga-Setup-1.0.0.exe",
+
+    // ---- نسخة أونلاين (اختياري) ----
+    // لو موجودة: بيظهر زرار "العب أونلاين" وصفحة لعب على /play/<id> فيها أماكن البانرات.
+    play: {
+      src: "games/shatranga/game.html",
+      title: "العب شيطرنجة أونلاين",
+      note: "النسخة الأونلاين بتشتغل في المتصفح على الكمبيوتر والموبايل، والمحرك بيشتغل على جهازك نفسه.",
+      licenses: [
+        { label: "Stockfish 16 — رخصة GPLv3", href: "games/shatranga/LICENSE-Stockfish.txt" },
+        { label: "الكود المصدري لـ Stockfish", href: "https://github.com/official-stockfish/Stockfish/tree/sf_16" },
+        { label: "stockfish.js (نسخة المتصفح)", href: "https://github.com/nmrugg/stockfish.js" },
+      ],
+    },
 
     // ---- وصف كامل (كل عنصر = فقرة) ----
     description: [

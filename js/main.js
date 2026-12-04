@@ -20,6 +20,7 @@ const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const url = (p = "") => (/^(https?:)?\/\//.test(p) || p.startsWith("/") || p.startsWith("data:") ? p : "/" + p);
 const appUrl = (a) => `/app/${encodeURIComponent(a.id)}`;
+const playUrl = (a) => `/play/${encodeURIComponent(a.id)}`;
 
 /* ---------------- icons ---------------- */
 const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -44,6 +45,8 @@ const ICONS = {
   facebook: P('<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'),
   youtube: P('<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>'),
   email: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+  play: P('<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>'),
+  expand: P('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   grid: P('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
 };
 const icon = (k) => ICONS[k] || ICONS.star;
@@ -61,6 +64,10 @@ const norm = (s = "") =>
     .replace(/[ً-ْـ]/g, "")
     .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 const haystack = (a) => norm([a.name, a.nameEn, a.tagline, a.category, ...(a.tags || [])].join(" "));
+
+function playBtn(app, cls = "btn btn-primary", label = "العب أونلاين") {
+  return app.play ? `<a class="${cls}" href="${playUrl(app)}" data-magnetic>${icon("play")}${label}</a>` : "";
+}
 
 function downloadBtn(app, cls = "btn btn-primary", label = "تحميل") {
   if (!app.downloadUrl) return `<span class="${cls}" aria-disabled="true" title="رابط التحميل قريبًا">قريبًا</span>`;
@@ -106,6 +113,8 @@ function mountAds(root = document) {
     const name = el.dataset.ad;
     const slot = adSlotId(name);
     el.dataset.mounted = "1";
+    // بانرات الجناب بتظهر على الشاشات الواسعة بس (مفيش مكان على الموبايل)
+    if (window.innerWidth < (+el.dataset.adMinWidth || 0)) { el.hidden = true; return; }
     if (adsLive && slot) {
       ensureAdScript();
       el.innerHTML = `<span class="ad-label">إعلان</span>
@@ -131,8 +140,8 @@ $("#hero-count").textContent = `${APPS.length} ${APPS.length > 10 || APPS.length
 
 const featured = APPS.find((a) => a.featured) || APPS[0];
 if (featured) {
-  $("#hero-featured").href = appUrl(featured);
-  $("#hero-featured").textContent = `حمّل ${featured.name}`;
+  $("#hero-featured").href = featured.play ? playUrl(featured) : appUrl(featured);
+  $("#hero-featured").textContent = featured.play ? `العب ${featured.name} أونلاين` : `حمّل ${featured.name}`;
 } else $("#hero-featured").remove();
 
 // marquee — steady speed (~45px/s), seamless loop
@@ -185,8 +194,8 @@ function featuredHTML(a) {
         ${a.size ? `<span class="chip">${esc(a.size)}</span>` : ""}
       </div>
       <div class="ft-actions">
-        <a class="btn btn-primary" href="${appUrl(a)}" data-magnetic>اعرف أكتر</a>
-        ${downloadBtn(a, "btn btn-ghost")}
+        ${a.play ? playBtn(a, "btn btn-primary") + `<a class="btn btn-ghost" href="${appUrl(a)}">اعرف أكتر</a>`
+                  : `<a class="btn btn-primary" href="${appUrl(a)}" data-magnetic>اعرف أكتر</a>${downloadBtn(a, "btn btn-ghost")}`}
       </div>
     </div>
     <a class="ft-media" href="${appUrl(a)}" aria-label="تفاصيل ${esc(a.name)}">
@@ -221,7 +230,7 @@ function cardHTML(app) {
         </div>
         <div class="card-actions">
           <a class="btn btn-ghost btn-sm" href="${appUrl(app)}">التفاصيل</a>
-          ${downloadBtn(app, "btn btn-primary btn-sm")}
+          ${app.play ? playBtn(app, "btn btn-primary btn-sm") : downloadBtn(app, "btn btn-primary btn-sm")}
         </div>
       </div>
     </article>
@@ -362,6 +371,7 @@ function detailHTML(app) {
         ${app.nameEn ? `<div class="d-title-en" dir="ltr">${esc(app.nameEn)}</div>` : ""}
         <p class="d-tagline">${esc(app.tagline)}</p>
         <div class="d-cta">
+          ${app.play ? `<a class="btn btn-primary btn-download" data-magnetic href="${playUrl(app)}"><span class="ico">${icon("play")}</span><span>العب أونلاين<small>في المتصفح — من غير تحميل</small></span></a>` : ""}
           ${big()}
           ${shots.length ? `<button class="btn btn-ghost" data-magnetic data-open-gallery>شوف الصور</button>` : ""}
         </div>
@@ -415,7 +425,7 @@ function detailHTML(app) {
         <h2>جاهز تجرّب ${esc(app.name)}؟</h2>
         <p>${[app.size, app.offline && "أوفلاين", app.platform].filter(Boolean).map(esc).join(" · ")}</p>
       </div>
-      ${big()}
+      <div class="d-cta">${playBtn(app, "btn btn-primary btn-download")}${big()}</div>
     </section>
 
     <div class="ad-slot ad-banner d-ad" data-ad="detail_bottom"></div>
@@ -425,6 +435,41 @@ function detailHTML(app) {
       <h2 data-reveal>تطبيقات <span>تانية</span> ممكن تعجبك</h2>
       <div class="apps-grid related">${related.map(cardHTML).join("")}</div>
     </section>` : ""}
+  </article>`;
+}
+
+/* ---------------- play online page ---------------- */
+function playHTML(app) {
+  const p = app.play;
+  return `
+  <article class="play-page" style="--accent:${esc(accentOf(app))}">
+    <div class="play-top">
+      <div class="play-title">
+        <a href="${appUrl(app)}" class="back-link">→ عن ${esc(app.name)}</a>
+        <h1>${esc(p.title || app.name)}</h1>
+      </div>
+      <div class="play-tools">
+        <button class="btn btn-ghost btn-sm" data-fullscreen>${icon("expand")}ملء الشاشة</button>
+        ${app.downloadUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(app.downloadUrl)}" download="${esc(app.fileName || "")}" rel="noopener">${icon("download")}نسخة الكمبيوتر</a>` : ""}
+      </div>
+    </div>
+
+    <div class="play-layout">
+      <aside class="play-side"><div class="ad-slot ad-sky" data-ad="play_right" data-ad-min-width="1520"></div></aside>
+      <div class="play-stage" id="play-stage">
+        <div class="play-loading"><span class="spinner"></span>بيحمّل اللعبة…</div>
+        <iframe src="${esc(url(p.src))}" title="${esc(p.title || app.name)}" allow="fullscreen"></iframe>
+      </div>
+      <aside class="play-side"><div class="ad-slot ad-sky" data-ad="play_left" data-ad-min-width="1520"></div></aside>
+    </div>
+
+    <div class="ad-slot ad-banner" data-ad="play_bottom"></div>
+
+    <section class="play-info">
+      ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+      <p><a href="${appUrl(app)}">كل مميزات ${esc(app.name)} وصورها ←</a></p>
+      ${(p.licenses || []).length ? `<p class="small-links">${p.licenses.map((l) => `<a href="${esc(/^https?:/.test(l.href) ? l.href : url(l.href))}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(" · ")}</p>` : ""}
+    </section>
   </article>`;
 }
 
@@ -648,6 +693,8 @@ function parseRoute() {
   const p = location.pathname.replace(/\/+$/, "") || "/";
   const m = p.match(/^\/app\/([^/]+)$/);
   if (m) return { view: "app", id: decodeURIComponent(m[1]) };
+  const pm = p.match(/^\/play\/([^/]+)$/);
+  if (pm) return { view: "play", id: decodeURIComponent(pm[1]) };
   if (p === "/privacy") return { view: "privacy" };
   return { view: "home", section: location.hash.slice(1) };
 }
@@ -688,6 +735,17 @@ async function route({ restore = false } = {}) {
       el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open()));
     });
     $("[data-open-gallery]", pageView)?.addEventListener("click", () => scrollToEl($("#gallery")));
+  } else if (r.view === "play") {
+    const app = APPS.find((a) => a.id === r.id && a.play);
+    if (!app) { routing = false; history.replaceState(null, "", "/"); return route(); }
+    showPage(playHTML(app), `${app.play.title || app.name} — ${SITE.brand}`, `${app.play.title || app.name}: ${app.tagline}`);
+    const stage = $("#play-stage");
+    const frame = $("iframe", stage);
+    frame.addEventListener("load", () => stage.classList.add("ready"), { once: true });
+    $("[data-fullscreen]", pageView)?.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else (stage.requestFullscreen || stage.webkitRequestFullscreen)?.call(stage);
+    });
   } else if (r.view === "privacy") {
     showPage(privacyHTML(), `سياسة الخصوصية — ${SITE.brand}`);
   } else {
