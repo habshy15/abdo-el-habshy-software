@@ -28,6 +28,12 @@ const head = `<meta name="robots" content="noindex">
     .board-row{gap:6px}
     .panel{width:100%;padding:10px}
   }
+  /* الملك بتاج */
+  .pc.has-crown{display:flex;align-items:center;justify-content:center;width:1em;height:1em}
+  .kingsvg{width:.9em;height:.9em;display:block;overflow:visible}
+  .pc.w .kingsvg{fill:#fff;stroke:#000;stroke-width:3.6}
+  .pc.b .kingsvg{fill:#1b1b1b;stroke:rgba(255,255,255,.55);stroke-width:2.6}
+  .promo .kingsvg{width:44px;height:44px}
   /* اللمس: أول دوسة بتعرض النسبة، التانية بتلعب */
   .sq.armed{box-shadow:inset 0 0 0 4px #2ee59d;animation:armed 1s ease-in-out infinite}
   @keyframes armed{50%{box-shadow:inset 0 0 0 4px #2ee59d88}}
@@ -37,7 +43,34 @@ const head = `<meta name="robots" content="noindex">
 </style>
 </head>`;
 
-const tail = `<script id="web-touch-confirm">
+// ملك بتاج بدل رمز ♚ (اللي عليه صليب)
+const KING_SVG = `<svg class="kingsvg" viewBox="0 0 100 100" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">`
+  + `<path d="M17 86h66v8H17z"/>`                                                    // القاعدة
+  + `<path d="M27 86c2-12 7-21 10-28h26c3 7 8 16 10 28z"/>`                          // الجسم
+  + `<path d="M31 50h38v8H31z"/>`                                                    // الياقة
+  + `<path d="M33 50c-2-11 6-17 17-17s19 6 17 17z"/>`                                // الراس
+  + `<path d="M34 34l-1-14 9 7 8-14 8 14 9-7-1 14z"/>`                               // التاج
+  + `<circle cx="33" cy="18" r="3.4"/><circle cx="50" cy="11" r="4"/><circle cx="67" cy="18" r="3.4"/>`
+  + `</g></svg>`;
+
+const tail = `<script id="web-king-crown">
+(function () {
+  var SVG = ${JSON.stringify(KING_SVG)};
+  function crown(root) {
+    var list = (root || document).querySelectorAll(".pc:not(.has-crown)");
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.textContent.indexOf("\\u265A") !== -1 || el.textContent.indexOf("\\u2654") !== -1) {
+        el.classList.add("has-crown");
+        el.innerHTML = SVG;
+      }
+    }
+  }
+  crown();
+  new MutationObserver(function () { crown(); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<script id="web-touch-confirm">
 // على الموبايل: الدوسة الأولى على مربع الحركة بتعرض جودة النقلة وشرحها،
 // والدوسة التانية على نفس المربع بتلعب الحركة. (الكمبيوتر بالماوس زي ما هو)
 (function () {
