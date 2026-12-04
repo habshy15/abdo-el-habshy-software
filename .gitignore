@@ -1,0 +1,7 @@
+# ملفات مش لازم تترفع
+.claude/
+*.exe
+node_modules/
+.vercel
+Thumbs.db
+desktop.ini
