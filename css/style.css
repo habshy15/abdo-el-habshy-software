@@ -632,3 +632,15 @@ button { font: inherit; color: inherit; }
   .nav a.nav-cta { padding: 5px 12px; font-size: 13px; }
   .hero-actions .btn { flex: 1 1 100%; }
 }
+
+/* file fingerprint */
+.hash { margin-top: 14px; max-width: 640px; font-size: 13px; color: var(--muted); }
+.hash code {
+  display: block; margin-top: 6px; padding: 8px 12px; border-radius: 10px; cursor: copy;
+  font-family: Consolas, monospace; font-size: 12px; color: var(--ink); word-break: break-all; text-align: left;
+  background: rgba(255,255,255,.04); border: 1px solid var(--line); transition: border-color .3s;
+}
+.hash code:hover { border-color: rgba(46,229,157,.5); }
+.hash code.copied { border-color: var(--green); }
+.hash code.copied::after { content: "  ✔ اتنسخ"; color: var(--green); font-family: var(--f-ar); }
+@media (max-width: 720px) { .hash { margin-inline: auto; } }

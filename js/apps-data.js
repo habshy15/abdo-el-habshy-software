@@ -69,17 +69,18 @@ window.APPS = [
     // ---- معلومات ----
     platform: "Windows 10 / 11 (64-bit)",
     offline: true,
-    version: "1.0.0",
-    size: "143 ميجا",
-    signed: true,                     // ملف تثبيت موقّع رقميًا
+    version: "1.0.1",
+    size: "78 ميجا",
+    signed: false,                    // true بس لو عليه توقيع Authenticode حقيقي (تاب Digital Signatures)
+    sha256: "8d80b6c95b2abd7ee82ed83b260d4044ec20f8d97a4d133790526f9c32d89b2f",                       // بصمة ملف التثبيت (بتظهر في صفحة التطبيق)
     released: "ديسمبر 2026",
-    fileName: "Shatranga-Setup-1.0.0.exe",
+    fileName: "Shatranga-Setup-1.0.1.exe",
 
     // ---- لينك التحميل ----
     // لو فاضي "" الزرار بيظهر "قريبًا".
     // مثال GitHub Releases:
     // "https://github.com/<USERNAME>/shatranga/releases/download/v1.0.0/Shatranga-Setup-1.0.0.exe"
-    downloadUrl: "https://github.com/habshy15/shatranga/releases/download/v1.0.0/Shatranga-Setup-1.0.0.exe",
+    downloadUrl: "https://github.com/habshy15/shatranga/releases/download/v1.0.1/Shatranga-Setup-1.0.1.exe",
 
     // ---- نسخة أونلاين (اختياري) ----
     // لو موجودة: بيظهر زرار "العب أونلاين" وصفحة لعب على /play/<id> فيها أماكن البانرات.
@@ -110,7 +111,7 @@ window.APPS = [
       { icon: "book",   title: "شرح كل نقلة",                 text: "بيقولك فكرة النقلة وهدفها قبل ما تلعبها، بالعربي." },
       { icon: "users",  title: "لاعبين على نفس الجهاز",        text: "العب مع صاحبك على نفس الكمبيوتر بالدور." },
       { icon: "offline",title: "أوفلاين 100%",                text: "من غير إنترنت، من غير حساب، ومن غير إعلانات." },
-      { icon: "shield", title: "ملف تثبيت موقّع",              text: "ملف تثبيت موقّع رقميًا وآمن على ويندوز." },
+      { icon: "shield", title: "تحميل مباشر وآمن",             text: "من صفحة البرنامج الرسمية على GitHub، ومعاه بصمة SHA-256 تتأكد بيها من الملف." },
     ],
 
     // ---- الصور (gallery) — 1920×1080 يفضل WebP ----
@@ -128,6 +129,7 @@ window.APPS = [
     ],
 
     changelog: [
+      { version: "1.0.1", date: "ديسمبر 2026", notes: ["👑 الملك بقى بتاج بدل الصليب", "حقوق النشر باسم ABDO EL HABSHY SOFTWARE"] },
       { version: "1.0.0", date: "ديسمبر 2026", notes: ["الإصدار الأول 🎉"] },
     ],
   },
