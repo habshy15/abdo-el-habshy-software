@@ -40,3 +40,10 @@ node tools/serve.mjs
 - **ملف التثبيت → GitHub Releases**: من صفحة الريبو اختار Releases ← Draft a new release ← tag `v1.0.0` ← اسحب الـ exe ← Publish.
   شيل المسافات من اسم الملف الأول (`Shatranga-Setup-1.0.0.exe`). اللينك هيبقى بالشكل ده:
   `https://github.com/<USERNAME>/<REPO>/releases/download/v1.0.0/Shatranga-Setup-1.0.0.exe`
+
+## تحديث نسخة شيطرنجة الأونلاين
+لما تعدّل البرنامج: في فولدر `Chess Teacher` شغّل `npm run build-page`، وبعدين من فولدر الموقع:
+```powershell
+node tools/build-shatranga-web.mjs "C:\Users\Habshy\Desktop\Chess Teacher\index.html"
+```
+الأداة دي بتضيف لنسخة الويب: شكل يناسب الموبايل، والتأكيد بدوستين (أول دوسة بتعرض النسبة، والتانية بتلعب).

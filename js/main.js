@@ -135,6 +135,7 @@ function mountAds(root = document) {
    Static bits
    ====================================================================== */
 $("#year").textContent = new Date().getFullYear();
+if (!canHover) $(".hero-hint").textContent = "المس أي قطعة شطرنج ♞";
 $("#hero-sub").textContent = SITE.taglineAr || "";
 $("#hero-count").textContent = `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"} ويندوز — مجانًا`;
 

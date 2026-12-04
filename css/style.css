@@ -21,7 +21,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; }
 
 /* film grain + cursor light */
 .noise {
-  position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: .05;
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .05; overflow: hidden;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .spotlight {
@@ -617,4 +617,18 @@ button { font: inherit; color: inherit; }
   .play-page { padding-inline: 6px; }
   .play-top { padding-inline: 8px; }
   .play-stage { height: calc(100svh - var(--header-h) - 70px); min-height: 560px; border-radius: 14px; }
+}
+
+/* ===== small phones polish ===== */
+@media (max-width: 860px) {
+  .hero { padding-bottom: 104px; }
+  .hero-hint { bottom: 42px; }
+}
+@media (max-width: 420px) {
+  .site-header { padding: 0 12px; gap: 8px; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-text { font-size: 10px; letter-spacing: .02em; }
+  .nav a.nav-cta { padding: 5px 12px; font-size: 13px; }
+  .hero-actions .btn { flex: 1 1 100%; }
 }
