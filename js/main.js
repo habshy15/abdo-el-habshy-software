@@ -35,6 +35,7 @@ const ICONS = {
   offline: P('<path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/>'),
   star: P('<path d="m12 2 3 7 7 .6-5.3 4.7L18.4 22 12 18l-6.4 4 1.7-7.7L2 9.6 9 9z"/>'),
   eye: P('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  android: P('<path d="M5 10v6M19 10v6M7 9h10v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM9 18v3M15 18v3M7 9a5 5 0 0 1 10 0M8 4l1.5 2M16 4l-1.5 2"/><circle cx="10" cy="7" r=".4"/><circle cx="14" cy="7" r=".4"/>'),
   windows: P('<path d="M3 5.5 10.5 4.5v7H3zM13 4.2 21 3v8.5h-8zM3 12.5h7.5v7L3 18.5zM13 12.5h8V21l-8-1.2z"/>'),
   download: P('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'),
   tag: P('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
@@ -58,6 +59,10 @@ function appIcon(a, cls = "card-icon") {
   const ch = [...(a.name || "?").replace(/^ال/, "")][0];
   return `<div class="${cls} gen" style="--accent:${esc(accentOf(a))}" aria-hidden="true"><span>${esc(ch)}</span></div>`;
 }
+// os: "android" للتطبيقات اللي بتتحمل APK — الافتراضي ويندوز.
+const isAndroid = (a) => a.os === "android";
+const osName = (a) => (isAndroid(a) ? "أندرويد" : "ويندوز");
+const fileExt = (a) => (isAndroid(a) ? ".apk" : ".exe");
 const isNew = (a) => a.releasedAt && Date.now() - new Date(a.releasedAt).getTime() < 45 * 864e5;
 const norm = (s = "") =>
   String(s).toLowerCase()
@@ -137,7 +142,7 @@ function mountAds(root = document) {
 $("#year").textContent = new Date().getFullYear();
 if (!canHover) $(".hero-hint").textContent = "المس أي قطعة شطرنج ♞";
 $("#hero-sub").textContent = SITE.taglineAr || "";
-$("#hero-count").textContent = `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"} ويندوز — مجانًا`;
+$("#hero-count").textContent = `${APPS.length === 2 ? "تطبيقين" : `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"}`} ${APPS.some(isAndroid) ? "ويندوز وأندرويد" : "ويندوز"} — مجانًا`;
 
 const featured = APPS.find((a) => a.featured) || APPS[0];
 if (featured) {
@@ -147,7 +152,7 @@ if (featured) {
 
 // marquee — steady speed (~45px/s), seamless loop
 (() => {
-  const words = ["ABDO EL HABSHY SOFTWARE", ...APPS.slice(0, 6).map((a) => a.name), "OFFLINE FIRST", "WINDOWS APPS", "صُنع في مصر"];
+  const words = ["ABDO EL HABSHY SOFTWARE", ...APPS.slice(0, 6).map((a) => a.name), "OFFLINE FIRST", "WINDOWS APPS", ...(APPS.some(isAndroid) ? ["ANDROID APPS"] : []), "صُنع في مصر"];
   const one = words
     .map((w) => `<span class="${/[؀-ۿ]/.test(w) ? "ar" : ""}">${esc(w)}</span><span><i>✦</i></span>`)
     .join("");
@@ -342,7 +347,7 @@ function relatedApps(app, n = 3) {
 function detailHTML(app) {
   const shots = app.screenshots || [];
   const info = [
-    ["windows", "النظام", app.platform],
+    [isAndroid(app) ? "android" : "windows", "النظام", app.platform],
     ["offline", "الاتصال", app.offline ? "أوفلاين بالكامل" : "يحتاج إنترنت"],
     ["tag", "الإصدار", app.version ? `v${app.version}` : ""],
     ["disk", "الحجم", app.size],
@@ -354,7 +359,7 @@ function detailHTML(app) {
     app.downloadUrl
       ? `<a class="btn btn-primary btn-download" data-magnetic href="${esc(app.downloadUrl)}" ${app.fileName ? `download="${esc(app.fileName)}"` : "download"} rel="noopener">
           <span class="ico">${icon("download")}</span>
-          <span>تحميل لويندوز<small>${[app.version && "v" + app.version, app.size, ".exe"].filter(Boolean).map(esc).join(" · ")}</small></span>
+          <span>تحميل ل${osName(app)}<small>${[app.version && "v" + app.version, app.size, fileExt(app)].filter(Boolean).map(esc).join(" · ")}</small></span>
         </a>`
       : `<span class="btn btn-primary btn-download" aria-disabled="true"><span class="ico">${icon("download")}</span><span>التحميل قريبًا<small>الرابط هيتفعل قريب</small></span></span>`;
 
@@ -415,6 +420,8 @@ function detailHTML(app) {
       <div data-reveal>
         ${(app.requirements || []).length ? `<h2 class="sub-h sm">متطلبات التشغيل</h2>
         <ul class="req">${app.requirements.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+        ${(app.install || []).length ? `<h2 class="sub-h sm">طريقة التثبيت</h2>
+        <ol class="req steps">${app.install.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>` : ""}
         ${(app.changelog || []).length ? `<div class="changelog"><h3>سجل التحديثات</h3>${app.changelog
           .map((c) => `<div class="cl-item"><b dir="ltr">v${esc(c.version)}</b> <span class="muted">— ${esc(c.date || "")}</span><ul>${(c.notes || []).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`)
           .join("")}</div>` : ""}
@@ -451,7 +458,7 @@ function playHTML(app) {
       </div>
       <div class="play-tools">
         <button class="btn btn-ghost btn-sm" data-fullscreen>${icon("expand")}ملء الشاشة</button>
-        ${app.downloadUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(app.downloadUrl)}" download="${esc(app.fileName || "")}" rel="noopener">${icon("download")}نسخة الكمبيوتر</a>` : ""}
+        ${app.downloadUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(app.downloadUrl)}" download="${esc(app.fileName || "")}" rel="noopener">${icon("download")}${isAndroid(app) ? "نسخة الموبايل" : "نسخة الكمبيوتر"}</a>` : ""}
       </div>
     </div>
 
