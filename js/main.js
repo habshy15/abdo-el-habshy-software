@@ -35,6 +35,7 @@ const ICONS = {
   offline: P('<path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/>'),
   star: P('<path d="m12 2 3 7 7 .6-5.3 4.7L18.4 22 12 18l-6.4 4 1.7-7.7L2 9.6 9 9z"/>'),
   eye: P('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  android: P('<path d="M5 10v6M19 10v6M7 9h10v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM9 18v3M15 18v3M7 9a5 5 0 0 1 10 0M8 4l1.5 2M16 4l-1.5 2"/><circle cx="10" cy="7" r=".4"/><circle cx="14" cy="7" r=".4"/>'),
   windows: P('<path d="M3 5.5 10.5 4.5v7H3zM13 4.2 21 3v8.5h-8zM3 12.5h7.5v7L3 18.5zM13 12.5h8V21l-8-1.2z"/>'),
   download: P('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'),
   tag: P('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
@@ -47,7 +48,6 @@ const ICONS = {
   email: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
   play: P('<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>'),
   expand: P('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
-  android: P('<path d="M5 16V10a7 7 0 0 1 14 0v6z"/><path d="M8 4.5 6.5 2.5M16 4.5l1.5-2"/><circle cx="9.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".6" fill="currentColor"/><path d="M8 16v4M16 16v4"/>'),
   apple: P('<path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.61 2.79-.41 6.92 1.15 9.18.77 1.1 1.68 2.34 2.87 2.3 1.15-.05 1.59-.75 2.98-.75 1.39 0 1.78.75 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.230-2.520 1.250-2.580-.030-.010-2.390-.920-2.410-3.660zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.79 1.01.08 2.05-.51 2.68-1.270z" fill="currentColor" stroke="none"/>'),
   globe: P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'),
   phone: P('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
@@ -64,6 +64,15 @@ function appIcon(a, cls = "card-icon") {
   const ch = [...(a.name || "?").replace(/^ال/, "")][0];
   return `<div class="${cls} gen" style="--accent:${esc(accentOf(a))}" aria-hidden="true"><span>${esc(ch)}</span></div>`;
 }
+// الشكل القديم: os: "android" + downloadUrl (ملف APK) → androidUrl
+APPS.forEach((a) => {
+  if (a.os === "android" && a.downloadUrl && !a.androidUrl) {
+    a.androidUrl = a.downloadUrl;
+    a.apkFileName = a.apkFileName || a.fileName;
+    delete a.downloadUrl;
+  }
+});
+const isAndroid = (a) => a.os === "android" || (!a.downloadUrl && !!a.androidUrl);
 const isNew = (a) => a.releasedAt && Date.now() - new Date(a.releasedAt).getTime() < 45 * 864e5;
 const norm = (s = "") =>
   String(s).toLowerCase()
@@ -105,8 +114,9 @@ const linkAttrs = (u, fileName) => isFile(u) ? `${fileName ? `download="${esc(fi
 // كل طرق الحصول على التطبيق، مترتبة حسب جهاز الزائر
 function getOptions(app) {
   const o = [];
-  if (app.androidUrl) o.push({ key: "android", href: app.androidUrl, icon: "android", title: "تحميل لأندرويد",
-    sub: /play\.google/.test(app.androidUrl) ? "من Google Play" : "ملف APK" });
+  if (app.androidUrl) o.push({ key: "android", href: app.androidUrl, icon: "android", title: "تحميل لأندرويد", file: app.apkFileName,
+    sub: /play\.google/.test(app.androidUrl) ? "من Google Play"
+      : [DEVICE === "desktop" && "للموبايل", app.version && "v" + app.version, app.size, "APK"].filter(Boolean).join(" · ") });
   if (app.iosUrl) o.push({ key: "ios", href: app.iosUrl, icon: "apple", title: "تحميل لآيفون", sub: "من App Store" });
   if (app.downloadUrl) o.push({ key: "windows", href: app.downloadUrl, icon: "windows", title: "تحميل لويندوز", file: app.fileName,
     sub: [DEVICE !== "desktop" && "للكمبيوتر", app.version && "v" + app.version, app.size].filter(Boolean).join(" · ") });
@@ -183,7 +193,7 @@ function mountAds(root = document) {
 $("#year").textContent = new Date().getFullYear();
 if (!canHover) $(".hero-hint").textContent = "المس أي أيقونة ✦";
 $("#hero-sub").textContent = SITE.taglineAr || "";
-$("#hero-count").textContent = `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"} للموبايل والكمبيوتر — مجانًا`;
+$("#hero-count").textContent = `${APPS.length === 2 ? "تطبيقين" : `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"}`} للموبايل والكمبيوتر — مجانًا`;
 
 const featured = APPS.find((a) => a.featured) || APPS[0];
 if (featured) {
@@ -407,7 +417,7 @@ function detailHTML(app) {
   const phoneOnly = (pl.includes("android") || pl.includes("ios")) && !pl.includes("windows");
   const info = [
     ["phone", "متاح على", platsOf(app).map((p) => PLATS[p].label).join(" · ")],
-    ["windows", "النظام", app.platform],
+    [platsOf(app).includes("windows") ? "windows" : "android", "النظام", app.platform],
     ["offline", "الاتصال", app.offline === undefined ? "" : app.offline ? "يشتغل من غير إنترنت" : "يحتاج إنترنت"],
     ["tag", "الإصدار", app.version ? `v${app.version}` : ""],
     ["disk", "الحجم", app.size],
@@ -482,6 +492,8 @@ function detailHTML(app) {
       <div data-reveal>
         ${(app.requirements || []).length ? `<h2 class="sub-h sm">متطلبات التشغيل</h2>
         <ul class="req">${app.requirements.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+        ${(app.install || []).length ? `<h2 class="sub-h sm">طريقة التثبيت</h2>
+        <ol class="req steps">${app.install.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>` : ""}
         ${(app.changelog || []).length ? `<div class="changelog"><h3>سجل التحديثات</h3>${app.changelog
           .map((c) => `<div class="cl-item"><b dir="ltr">v${esc(c.version)}</b> <span class="muted">— ${esc(c.date || "")}</span><ul>${(c.notes || []).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`)
           .join("")}</div>` : ""}
@@ -518,7 +530,7 @@ function playHTML(app) {
       </div>
       <div class="play-tools">
         <button class="btn btn-ghost btn-sm" data-fullscreen>${icon("expand")}ملء الشاشة</button>
-        ${app.downloadUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(app.downloadUrl)}" download="${esc(app.fileName || "")}" rel="noopener">${icon("download")}نسخة الكمبيوتر</a>` : ""}
+        ${app.downloadUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(app.downloadUrl)}" download="${esc(app.fileName || "")}" rel="noopener">${icon("download")}${isAndroid(app) ? "نسخة الموبايل" : "نسخة الكمبيوتر"}</a>` : ""}
       </div>
     </div>
 
