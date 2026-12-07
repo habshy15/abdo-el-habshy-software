@@ -116,10 +116,10 @@ function getOptions(app) {
   const o = [];
   if (app.androidUrl) o.push({ key: "android", href: app.androidUrl, icon: "android", title: "تحميل لأندرويد", file: app.apkFileName,
     sub: /play\.google/.test(app.androidUrl) ? "من Google Play"
-      : [DEVICE === "desktop" && "للموبايل", app.version && "v" + app.version, app.size, "APK"].filter(Boolean).join(" · ") });
+      : [DEVICE === "desktop" && "للموبايل", app.version && "v" + app.version, app.apkSize || app.size, "APK"].filter(Boolean).join(" · ") });
   if (app.iosUrl) o.push({ key: "ios", href: app.iosUrl, icon: "apple", title: "تحميل لآيفون", sub: "من App Store" });
   if (app.downloadUrl) o.push({ key: "windows", href: app.downloadUrl, icon: "windows", title: "تحميل لويندوز", file: app.fileName,
-    sub: [DEVICE !== "desktop" && "للكمبيوتر", app.version && "v" + app.version, app.size].filter(Boolean).join(" · ") });
+    sub: [DEVICE !== "desktop" && "للكمبيوتر", app.version && "v" + app.version, app.winSize || app.size].filter(Boolean).join(" · ") });
   const rank = (k) => (k === DEVICE ? 0 : DEVICE === "desktop" ? (k === "windows" ? 0 : 2) : k === "windows" ? 3 : 1);
   return o.sort((a, b) => rank(a.key) - rank(b.key));
 }
