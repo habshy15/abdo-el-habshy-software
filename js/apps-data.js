@@ -76,18 +76,18 @@ window.APPS = [
     // ---- معلومات ----
     platform: "Windows 10 / 11 (64-bit)",
     offline: true,
-    version: "1.0.1",
+    version: "1.0.2",
     size: "78 ميجا",
     signed: false,                    // true بس لو عليه توقيع Authenticode حقيقي (تاب Digital Signatures)
     sha256: "",                       // (اختياري) بصمة الملف — لو اتكتبت بتظهر في صفحة التطبيق. بصمة 1.0.1 موجودة في صفحة الإصدار على GitHub
     released: "ديسمبر 2026",
-    fileName: "Shatranga-Setup-1.0.1.exe",
+    fileName: "Shatranga-Setup-1.0.2.exe",
 
     // ---- لينك التحميل ----
     // لو فاضي "" الزرار بيظهر "قريبًا".
     // مثال GitHub Releases:
     // "https://github.com/<USERNAME>/shatranga/releases/download/v1.0.0/Shatranga-Setup-1.0.0.exe"
-    downloadUrl: "https://github.com/habshy15/shatranga/releases/download/v1.0.1/Shatranga-Setup-1.0.1.exe",
+    downloadUrl: "https://github.com/habshy15/shatranga/releases/download/v1.0.2/Shatranga-Setup-1.0.2.exe",
 
     // ---- نسخة أونلاين (اختياري) ----
     // لو موجودة: بيظهر زرار "العب أونلاين" وصفحة لعب على /play/<id> فيها أماكن البانرات.
@@ -136,6 +136,7 @@ window.APPS = [
     ],
 
     changelog: [
+      { version: "1.0.2", date: "ديسمبر 2026", notes: ["⚡ أسرع بكتير — مبقاش يهنج بعد نقلة الكمبيوتر", "نسبة جودة النقلة بتظهر على طول"] },
       { version: "1.0.1", date: "ديسمبر 2026", notes: ["👑 الملك بقى بتاج بدل الصليب", "حقوق النشر باسم ABDO EL HABSHY SOFTWARE"] },
       { version: "1.0.0", date: "ديسمبر 2026", notes: ["الإصدار الأول 🎉"] },
     ],
