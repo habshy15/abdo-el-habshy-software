@@ -47,12 +47,18 @@ const ICONS = {
   email: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
   play: P('<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>'),
   expand: P('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  android: P('<path d="M5 16V10a7 7 0 0 1 14 0v6z"/><path d="M8 4.5 6.5 2.5M16 4.5l1.5-2"/><circle cx="9.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".6" fill="currentColor"/><path d="M8 16v4M16 16v4"/>'),
+  apple: P('<path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.61 2.79-.41 6.92 1.15 9.18.77 1.1 1.68 2.34 2.87 2.3 1.15-.05 1.59-.75 2.98-.75 1.39 0 1.78.75 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.230-2.520 1.250-2.580-.030-.010-2.390-.920-2.410-3.660zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.79 1.01.08 2.05-.51 2.68-1.270z" fill="currentColor" stroke="none"/>'),
+  globe: P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'),
+  phone: P('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+  laptop: P('<rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/>'),
+  all: P('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>'),
   grid: P('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
 };
 const icon = (k) => ICONS[k] || ICONS.star;
 
 /* ---------------- app helpers ---------------- */
-const accentOf = (a) => a.accent || "#2ee59d";
+const accentOf = (a) => a.accent || "#8b6cff";
 function appIcon(a, cls = "card-icon") {
   if (a.icon) return `<div class="${cls}"><img src="${esc(url(a.icon))}" alt="أيقونة ${esc(a.name)}" loading="lazy"></div>`;
   const ch = [...(a.name || "?").replace(/^ال/, "")][0];
@@ -69,9 +75,49 @@ function playBtn(app, cls = "btn btn-primary", label = "العب أونلاين"
   return app.play ? `<a class="${cls}" href="${playUrl(app)}" data-magnetic>${icon("play")}${label}</a>` : "";
 }
 
+/* ---------------- platforms ---------------- */
+// الجهاز اللي فاتح الموقع
+const UA = navigator.userAgent || "";
+const DEVICE = /android/i.test(UA) ? "android"
+  : /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios"
+  : "desktop";
+const PLATS = {
+  windows: { label: "ويندوز", icon: "windows" },
+  android: { label: "أندرويد", icon: "android" },
+  ios: { label: "آيفون", icon: "apple" },
+  web: { label: "أونلاين", icon: "globe" },
+};
+function platsOf(a) {
+  const s = new Set(a.platforms || []);
+  if (a.downloadUrl) s.add("windows");
+  if (a.androidUrl) s.add("android");
+  if (a.iosUrl) s.add("ios");
+  if (a.play) s.add("web");
+  return ["android", "ios", "windows", "web"].filter((p) => s.has(p));
+}
+const forMobile = (a) => platsOf(a).some((p) => p === "android" || p === "ios" || p === "web");
+const forPC = (a) => platsOf(a).some((p) => p === "windows" || p === "web");
+const platChips = (a) => platsOf(a).map((p) => `<span class="chip plat">${icon(PLATS[p].icon)}${PLATS[p].label}</span>`).join("");
+
+const isFile = (u) => /\.(exe|msi|apk|zip)(\?|$)/i.test(u);
+const linkAttrs = (u, fileName) => isFile(u) ? `${fileName ? `download="${esc(fileName)}"` : "download"} rel="noopener"` : `target="_blank" rel="noopener"`;
+
+// كل طرق الحصول على التطبيق، مترتبة حسب جهاز الزائر
+function getOptions(app) {
+  const o = [];
+  if (app.androidUrl) o.push({ key: "android", href: app.androidUrl, icon: "android", title: "تحميل لأندرويد",
+    sub: /play\.google/.test(app.androidUrl) ? "من Google Play" : "ملف APK" });
+  if (app.iosUrl) o.push({ key: "ios", href: app.iosUrl, icon: "apple", title: "تحميل لآيفون", sub: "من App Store" });
+  if (app.downloadUrl) o.push({ key: "windows", href: app.downloadUrl, icon: "windows", title: "تحميل لويندوز", file: app.fileName,
+    sub: [DEVICE !== "desktop" && "للكمبيوتر", app.version && "v" + app.version, app.size].filter(Boolean).join(" · ") });
+  const rank = (k) => (k === DEVICE ? 0 : DEVICE === "desktop" ? (k === "windows" ? 0 : 2) : k === "windows" ? 3 : 1);
+  return o.sort((a, b) => rank(a.key) - rank(b.key));
+}
+
 function downloadBtn(app, cls = "btn btn-primary", label = "تحميل") {
-  if (!app.downloadUrl) return `<span class="${cls}" aria-disabled="true" title="رابط التحميل قريبًا">قريبًا</span>`;
-  return `<a class="${cls}" href="${esc(app.downloadUrl)}" ${app.fileName ? `download="${esc(app.fileName)}"` : "download"} rel="noopener">${label}</a>`;
+  const best = getOptions(app)[0];
+  if (!best) return `<span class="${cls}" aria-disabled="true" title="رابط التحميل قريبًا">قريبًا</span>`;
+  return `<a class="${cls}" href="${esc(best.href)}" ${linkAttrs(best.href, best.file)}>${label}</a>`;
 }
 
 /* ---------------- smooth scroll (Lenis) ---------------- */
@@ -135,9 +181,9 @@ function mountAds(root = document) {
    Static bits
    ====================================================================== */
 $("#year").textContent = new Date().getFullYear();
-if (!canHover) $(".hero-hint").textContent = "المس أي قطعة شطرنج ♞";
+if (!canHover) $(".hero-hint").textContent = "المس أي أيقونة ✦";
 $("#hero-sub").textContent = SITE.taglineAr || "";
-$("#hero-count").textContent = `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"} ويندوز — مجانًا`;
+$("#hero-count").textContent = `${APPS.length} ${APPS.length > 10 || APPS.length < 3 ? "تطبيق" : "تطبيقات"} للموبايل والكمبيوتر — مجانًا`;
 
 const featured = APPS.find((a) => a.featured) || APPS[0];
 if (featured) {
@@ -147,7 +193,7 @@ if (featured) {
 
 // marquee — steady speed (~45px/s), seamless loop
 (() => {
-  const words = ["ABDO EL HABSHY SOFTWARE", ...APPS.slice(0, 6).map((a) => a.name), "OFFLINE FIRST", "WINDOWS APPS", "صُنع في مصر"];
+  const words = ["ABDO EL HABSHY SOFTWARE", ...APPS.slice(0, 6).map((a) => a.name), "MOBILE APPS", "WINDOWS APPS", "ANDROID", "صُنع في مصر"];
   const one = words
     .map((w) => `<span class="${/[؀-ۿ]/.test(w) ? "ar" : ""}">${esc(w)}</span><span><i>✦</i></span>`)
     .join("");
@@ -191,8 +237,7 @@ function featuredHTML(a) {
       <p>${esc(a.tagline)}</p>
       <div class="chips">
         ${a.category ? `<span class="chip">${icon("grid")}${esc(a.category)}</span>` : ""}
-        ${a.offline ? `<span class="chip">${icon("offline")}أوفلاين</span>` : ""}
-        ${a.size ? `<span class="chip">${esc(a.size)}</span>` : ""}
+        ${platChips(a)}
       </div>
       <div class="ft-actions">
         ${a.play ? playBtn(a, "btn btn-primary") + `<a class="btn btn-ghost" href="${appUrl(a)}">اعرف أكتر</a>`
@@ -226,8 +271,7 @@ function cardHTML(app) {
         <p class="card-desc">${esc(app.tagline)}</p>
         <div class="chips">
           ${app.category ? `<span class="chip">${icon("grid")}${esc(app.category)}</span>` : ""}
-          ${app.offline ? `<span class="chip">${icon("offline")}أوفلاين</span>` : ""}
-          ${app.size ? `<span class="chip">${esc(app.size)}</span>` : ""}
+          ${platChips(app)}
         </div>
         <div class="card-actions">
           <a class="btn btn-ghost btn-sm" href="${appUrl(app)}">التفاصيل</a>
@@ -258,7 +302,23 @@ grid.innerHTML =
 const cardEls = Object.fromEntries($$(".card-wrap[data-id]", grid).map((el) => [el.dataset.id, el]));
 const adCell = $(".ad-cell", grid);
 const soonCell = $(".soon-cell", grid);
-const store = { q: "", cat: "all", sort: "new" };
+const store = { q: "", cat: "all", sort: "new", plat: "all" };
+
+// فلتر الجهاز: الكل / موبايل / كمبيوتر
+const PLAT_FILTERS = [
+  { k: "all", label: "الكل", icon: "all", test: () => true },
+  { k: "mobile", label: "موبايل", icon: "phone", test: forMobile },
+  { k: "pc", label: "كمبيوتر", icon: "laptop", test: forPC },
+];
+$("#plats").innerHTML = PLAT_FILTERS.map((f, i) =>
+  `<button class="plat-btn${i ? "" : " active"}" role="tab" aria-selected="${!i}" data-plat="${f.k}">${icon(f.icon)}<span>${f.label}</span></button>`).join("");
+$("#plats").addEventListener("click", (e) => {
+  const b = e.target.closest(".plat-btn");
+  if (!b) return;
+  $$(".plat-btn", $("#plats")).forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", x === b); });
+  store.plat = b.dataset.plat;
+  applyStore();
+});
 
 // categories
 (() => {
@@ -272,7 +332,8 @@ const store = { q: "", cat: "all", sort: "new" };
 
 function applyStore(animate = true) {
   const q = norm(store.q.trim());
-  const list = APPS.filter((a) => (store.cat === "all" || a.category === store.cat) && (!q || haystack(a).includes(q)));
+  const pf = PLAT_FILTERS.find((f) => f.k === store.plat) || PLAT_FILTERS[0];
+  const list = APPS.filter((a) => pf.test(a) && (store.cat === "all" || a.category === store.cat) && (!q || haystack(a).includes(q)));
   list.sort((a, b) =>
     store.sort === "name" ? a.name.localeCompare(b.name, "ar") : String(b.releasedAt || "").localeCompare(String(a.releasedAt || ""))
   );
@@ -286,7 +347,7 @@ function applyStore(animate = true) {
     adCell.style.display = list.length > after ? "" : "none";
     adCell.style.order = after * 2 - 1;
   }
-  const filtering = !!q || store.cat !== "all";
+  const filtering = !!q || store.cat !== "all" || store.plat !== "all";
   soonCell.style.display = filtering ? "none" : "";
   soonCell.style.order = 99999;
 
@@ -317,7 +378,8 @@ $("#search").addEventListener("input", (e) => {
 });
 $("#sort").addEventListener("change", (e) => { store.sort = e.target.value; applyStore(); });
 $("#reset-filters").addEventListener("click", () => {
-  $("#search").value = ""; store.q = ""; store.cat = "all";
+  $("#search").value = ""; store.q = ""; store.cat = "all"; store.plat = "all";
+  $$(".plat-btn", $("#plats")).forEach((x, i) => { x.classList.toggle("active", i === 0); x.setAttribute("aria-selected", i === 0); });
   $$(".cat", $("#cats")).forEach((x, i) => { x.classList.toggle("active", i === 0); x.setAttribute("aria-selected", i === 0); });
   applyStore();
 });
@@ -341,22 +403,29 @@ function relatedApps(app, n = 3) {
 
 function detailHTML(app) {
   const shots = app.screenshots || [];
+  const pl = platsOf(app);
+  const phoneOnly = (pl.includes("android") || pl.includes("ios")) && !pl.includes("windows");
   const info = [
+    ["phone", "متاح على", platsOf(app).map((p) => PLATS[p].label).join(" · ")],
     ["windows", "النظام", app.platform],
-    ["offline", "الاتصال", app.offline ? "أوفلاين بالكامل" : "يحتاج إنترنت"],
+    ["offline", "الاتصال", app.offline === undefined ? "" : app.offline ? "يشتغل من غير إنترنت" : "يحتاج إنترنت"],
     ["tag", "الإصدار", app.version ? `v${app.version}` : ""],
     ["disk", "الحجم", app.size],
     ["shield", "التوقيع", app.signed ? "ملف موقّع رقميًا" : ""],
     ["calendar", "تاريخ الإصدار", app.released],
   ].filter((r) => r[2]);
 
-  const big = () =>
-    app.downloadUrl
-      ? `<a class="btn btn-primary btn-download" data-magnetic href="${esc(app.downloadUrl)}" ${app.fileName ? `download="${esc(app.fileName)}"` : "download"} rel="noopener">
-          <span class="ico">${icon("download")}</span>
-          <span>تحميل لويندوز<small>${[app.version && "v" + app.version, app.size, ".exe"].filter(Boolean).map(esc).join(" · ")}</small></span>
-        </a>`
-      : `<span class="btn btn-primary btn-download" aria-disabled="true"><span class="ico">${icon("download")}</span><span>التحميل قريبًا<small>الرابط هيتفعل قريب</small></span></span>`;
+  // أزرار التحميل لكل نظام (الأنسب لجهاز الزائر الأول)
+  const big = () => {
+    const opts = getOptions(app);
+    const playFirst = app.play && (DEVICE !== "desktop" || !opts.some((o) => o.key === "windows"));
+    const btns = opts.map((o, i) =>
+      `<a class="btn ${i === 0 && !playFirst ? "btn-primary" : "btn-ghost"} btn-download" data-magnetic href="${esc(o.href)}" ${linkAttrs(o.href, o.file)}>
+        <span class="ico">${icon(o.icon)}</span><span>${o.title}<small>${esc(o.sub)}</small></span></a>`);
+    const play = app.play ? `<a class="btn ${playFirst || !opts.length ? "btn-primary" : "btn-ghost"} btn-download" data-magnetic href="${playUrl(app)}"><span class="ico">${icon("play")}</span><span>العب أونلاين<small>في المتصفح — من غير تحميل</small></span></a>` : "";
+    if (!opts.length && !app.play) return `<span class="btn btn-primary btn-download" aria-disabled="true"><span class="ico">${icon("download")}</span><span>التحميل قريبًا<small>الرابط هيتفعل قريب</small></span></span>`;
+    return playFirst ? play + btns.join("") : btns.join("") + play;
+  };
 
   const related = relatedApps(app);
 
@@ -372,16 +441,14 @@ function detailHTML(app) {
         ${app.nameEn ? `<div class="d-title-en" dir="ltr">${esc(app.nameEn)}</div>` : ""}
         <p class="d-tagline">${esc(app.tagline)}</p>
         <div class="d-cta">
-          ${app.play ? `<a class="btn btn-primary btn-download" data-magnetic href="${playUrl(app)}"><span class="ico">${icon("play")}</span><span>العب أونلاين<small>في المتصفح — من غير تحميل</small></span></a>` : ""}
           ${big()}
           ${shots.length ? `<button class="btn btn-ghost" data-magnetic data-open-gallery>شوف الصور</button>` : ""}
         </div>
-        ${app.sha256 ? `<div class="hash"><span>بصمة الملف <b dir="ltr">SHA-256</b> — علشان تتأكد إن الملف هو نفسه ومحدش عدّل فيه:</span><code dir="ltr" title="دوس للنسخ" data-copy="${esc(app.sha256)}">${esc(app.sha256)}</code></div>` : ""}
       </div>
     </header>
 
     ${info.length ? `<dl class="info-grid">${info
-      .map(([ic, k, v]) => `<div class="info" data-reveal><dt>${icon(ic)}${esc(k)}</dt><dd ${/^[\w.\s/()-]+$/.test(v) ? 'dir="ltr" style="text-align:right"' : ""}>${esc(v)}</dd></div>`)
+      .map(([ic, k, v]) => `<div class="info" data-reveal><dt>${icon(ic)}${esc(k)}</dt><dd ${/^[\w.\s/()+-]+$/.test(v) ? 'dir="ltr" style="text-align:right"' : ""}>${esc(v)}</dd></div>`)
       .join("")}</dl>` : ""}
 
     ${(app.features || []).length ? `
@@ -396,8 +463,8 @@ function detailHTML(app) {
 
     ${shots.length ? `
     <section class="d-block" id="gallery">
-      <h2 data-reveal>من جوّه البرنامج</h2>
-      <div class="gallery count-${shots.length}">
+      <h2 data-reveal>من جوّه التطبيق</h2>
+      <div class="gallery count-${shots.length}${phoneOnly ? " phone" : ""}">
         ${shots.map((s, i) => `
           <figure class="shot" data-reveal tabindex="0" role="button" data-shot="${i}" aria-label="تكبير: ${esc(s.caption || "")}">
             <img src="${esc(url(s.src))}" alt="${esc(s.caption || app.name)}" loading="lazy">
@@ -424,9 +491,9 @@ function detailHTML(app) {
     <section class="cta-band" data-reveal>
       <div>
         <h2>جاهز تجرّب ${esc(app.name)}؟</h2>
-        <p>${[app.size, app.offline && "أوفلاين", app.platform].filter(Boolean).map(esc).join(" · ")}</p>
+        <p>${platsOf(app).map((p) => PLATS[p].label).join(" · ")}</p>
       </div>
-      <div class="d-cta">${playBtn(app, "btn btn-primary btn-download")}${big()}</div>
+      <div class="d-cta">${big()}</div>
     </section>
 
     <div class="ad-slot ad-banner d-ad" data-ad="detail_bottom"></div>
@@ -483,14 +550,14 @@ function privacyHTML() {
     <h1 class="d-title" data-reveal>سياسة الخصوصية</h1>
     <p class="muted" data-reveal>آخر تحديث: ${new Date().getFullYear()}</p>
     <div class="prose" data-reveal>
-      <p>الموقع ده (${esc(SITE.brand)}) بيعرض تطبيقات ويندوز للتحميل. الصفحة دي بتوضح إيه البيانات اللي ممكن تتجمع وإزاي بتتستخدم.</p>
+      <p>الموقع ده (${esc(SITE.brand)}) بيعرض تطبيقات موبايل وويندوز للتحميل. الصفحة دي بتوضح إيه البيانات اللي ممكن تتجمع وإزاي بتتستخدم.</p>
       <h2>البيانات اللي بنجمعها</h2>
-      <p>إحنا مش بنطلب منك تسجيل ولا بنجمع اسمك أو إيميلك من الموقع. التطبيقات نفسها بتشتغل أوفلاين على جهازك.</p>
+      <p>إحنا مش بنطلب منك تسجيل ولا بنجمع اسمك أو إيميلك من الموقع. التطبيقات نفسها ليها صفحاتها وسياساتها الخاصة في المتاجر.</p>
       <h2>الإعلانات وملفات تعريف الارتباط (Cookies)</h2>
       <p>ممكن الموقع يعرض إعلانات من Google AdSense. جوجل وشركاؤها بيستخدموا ملفات تعريف الارتباط علشان يعرضوا إعلانات مبنية على زياراتك السابقة للموقع ده أو لمواقع تانية.</p>
       <p>استخدام جوجل لملفات تعريف الارتباط الإعلانية بيخليها هي وشركاءها يعرضوا إعلانات بناءً على زياراتك. تقدر تقفل الإعلانات المخصصة من <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">إعدادات الإعلانات في جوجل</a>، وتعرف أكتر من <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">صفحة جوجل عن الإعلانات</a>.</p>
       <h2>روابط خارجية</h2>
-      <p>ملفات التحميل ممكن تكون مستضافة على خدمات زي GitHub، وليها سياسات خصوصية خاصة بيها.</p>
+      <p>ملفات التحميل ممكن تكون مستضافة على خدمات زي GitHub وGoogle Play وApp Store، وليها سياسات خصوصية خاصة بيها.</p>
       <h2>تواصل</h2>
       <p>لو عندك أي سؤال عن الخصوصية ${email ? `ابعت على <a href="mailto:${esc(email)}">${esc(email)}</a>` : "تواصل معانا من قسم التواصل في الصفحة الرئيسية"}.</p>
     </div>
@@ -621,15 +688,15 @@ let hero3d = null;
   }
 })();
 
-// نسخ بصمة الملف
-document.addEventListener("click", (e) => {
-  const c = e.target.closest("[data-copy]");
-  if (!c) return;
-  navigator.clipboard?.writeText(c.dataset.copy).then(() => {
-    c.classList.add("copied");
-    setTimeout(() => c.classList.remove("copied"), 1400);
-  });
-});
+// قائمة الموبايل
+const menuBtn = $(".menu-btn");
+const setMenu = (open) => {
+  header.classList.toggle("menu-open", open);
+  menuBtn.setAttribute("aria-expanded", open);
+};
+menuBtn.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+$(".nav").addEventListener("click", (e) => e.target.closest("a") && setMenu(false));
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".site-header")) setMenu(false); });
 
 /* ---------------- lightbox ---------------- */
 const lb = $("#lightbox");

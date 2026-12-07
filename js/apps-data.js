@@ -9,13 +9,20 @@
    لو مفيش icon، الموقع بيعمل شعار تلقائي من أول حرف ولون accent.
    الصور بتتكتب من غير / في الأول، زي: "assets/apps/<id>/1.webp"
 
+   لينكات التحميل (حط اللي عندك بس، والباقي سيبه فاضي ""):
+   - downloadUrl : ملف ويندوز (.exe)
+   - androidUrl  : لينك Google Play أو ملف .apk
+   - iosUrl      : لينك App Store
+   - play        : نسخة بتشتغل في المتصفح (اختياري)
+   الموقع بيعرف لوحده التطبيق متاح على إيه، وبيظهر الزرار المناسب لجهاز الزائر الأول.
+
    أيقونات المميزات المتاحة (features[].icon):
-   bolt, chart, cpu, target, book, users, shield, offline, star, eye
+   bolt, chart, cpu, target, book, users, shield, offline, star, eye, phone, laptop, globe
    ========================================================================== */
 
 window.SITE = {
   brand: "ABDO EL HABSHY SOFTWARE",
-  taglineAr: "تطبيقات ويندوز ذكية، بتشتغل أوفلاين، ومعمولة بحب وبتفاصيل.",
+  taglineAr: "تطبيقات موبايل وويندوز ذكية، سهلة، ومعمولة بحب وبتفاصيل.",
   // سيب أي لينك فاضي "" ومش هيظهر
   links: {
     github: "",
@@ -134,7 +141,33 @@ window.APPS = [
     ],
   },
 
-  /* ---- قالب تطبيق جديد: شيل علامات التعليق وعدّل ----
+  /* ---- قالب تطبيق موبايل: شيل علامات التعليق وعدّل ----
+  {
+    id: "my-phone-app",
+    name: "اسم التطبيق",
+    nameEn: "My Phone App",
+    tagline: "جملة قصيرة بتوصف التطبيق.",
+    category: "أدوات",
+    tags: [],
+    releasedAt: "2027-01-15",
+    accent: "#ff5ca8",
+    icon: "assets/apps/my-phone-app/icon.png",
+    platform: "Android 8 أو أحدث",
+    version: "1.0.0",
+    size: "25 ميجا",
+    released: "2027",
+    androidUrl: "",   // مثال: "https://play.google.com/store/apps/details?id=com.habshy.myapp"
+    iosUrl: "",       // مثال: "https://apps.apple.com/app/id1234567890"
+    description: ["فقرة أولى.", "فقرة تانية."],
+    features: [{ icon: "phone", title: "ميزة", text: "شرح الميزة." }],
+    // صور الموبايل: يفضل 1080×1920 (طولي)
+    screenshots: [{ src: "assets/apps/my-phone-app/1.webp", caption: "وصف الصورة" }],
+    requirements: ["أندرويد 8 أو أحدث"],
+    changelog: [],
+  },
+  */
+
+  /* ---- قالب برنامج ويندوز: شيل علامات التعليق وعدّل ----
   {
     id: "my-new-app",
     name: "اسم التطبيق",
