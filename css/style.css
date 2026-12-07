@@ -744,3 +744,21 @@ button { font: inherit; color: inherit; }
 /* phone screenshots (طولي) */
 .gallery.phone { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
 .gallery.phone .shot, .gallery.phone .shot:first-child { flex: 0 0 clamp(180px, 22vw, 270px); aspect-ratio: 9 / 19.5; border-radius: 26px; scroll-snap-align: start; }
+
+/* toolbar on phones: fixed grid so nothing can spill out (any font size) */
+@media (max-width: 720px) {
+  .toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+    overflow: hidden; max-width: 100%;
+  }
+  .search { grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .search input { font-size: 16px; }            /* no auto-zoom when typing */
+  .plats { grid-column: 1; min-width: 0; }
+  .plat-btn { min-width: 0; padding: 0 6px; gap: 4px; font-size: 13.5px; white-space: nowrap; }
+  .sort { grid-column: 2; }
+  .sort select { padding: 0 8px; }
+  .cats { grid-column: 1 / -1; min-width: 0; }
+}
+@media (max-width: 400px) {
+  .plat-btn svg { display: none; }
+}
