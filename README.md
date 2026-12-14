@@ -59,3 +59,10 @@ node tools/build-shatranga-web.mjs "C:\Users\Habshy\Desktop\Chess Teacher\index.
 Copy-Item "C:\Users\Habshy\Desktop\حرامي اسكندريه\حرامي اسكندرية.html" "games\alex-thief\game.html"
 ```
 وحدّث `version` و`changelog` في `js/apps-data.js`.
+
+## تحديث لعبة القنبلة
+اللعبة كلها ملف واحد. بعد أي تعديل: في فولدر `القنبلة` شغّل `npm run build`، وبعدين من فولدر الموقع:
+```powershell
+Copy-Item "C:\Users\Habshy\Desktop\القنبلة\القنبلة.html" "games\bomb-party\game.html"
+```
+وحدّث `version` و`changelog` في `js/apps-data.js`.
