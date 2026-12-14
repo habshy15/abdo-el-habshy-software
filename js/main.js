@@ -417,7 +417,7 @@ function detailHTML(app) {
   const phoneOnly = (pl.includes("android") || pl.includes("ios")) && !pl.includes("windows");
   const info = [
     ["phone", "متاح على", platsOf(app).map((p) => PLATS[p].label).join(" · ")],
-    [platsOf(app).includes("windows") ? "windows" : "android", "النظام", app.platform],
+    [platsOf(app).includes("windows") ? "windows" : platsOf(app).includes("android") ? "android" : "globe", "النظام", app.platform],
     ["offline", "الاتصال", app.offline === undefined ? "" : app.offline ? "يشتغل من غير إنترنت" : "يحتاج إنترنت"],
     ["tag", "الإصدار", app.version ? `v${app.version}` : ""],
     ["disk", "الحجم", app.size],

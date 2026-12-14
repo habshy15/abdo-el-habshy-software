@@ -52,3 +52,10 @@ node tools/serve.mjs
 node tools/build-shatranga-web.mjs "C:\Users\Habshy\Desktop\Chess Teacher\index.html"
 ```
 الأداة دي بتضيف لنسخة الويب: شكل يناسب الموبايل، والتأكيد بدوستين (أول دوسة بتعرض النسبة، والتانية بتلعب).
+
+## تحديث لعبة حرامي إسكندرية
+اللعبة كلها ملف واحد. بعد أي تعديل: في فولدر `حرامي اسكندريه` شغّل `node build.mjs`، وبعدين من فولدر الموقع:
+```powershell
+Copy-Item "C:\Users\Habshy\Desktop\حرامي اسكندريه\حرامي اسكندرية.html" "games\alex-thief\game.html"
+```
+وحدّث `version` و`changelog` في `js/apps-data.js`.
