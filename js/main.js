@@ -808,6 +808,7 @@ let routing = false;
 async function route({ restore = false } = {}) {
   if (routing) return;
   routing = true;
+  document.body.classList.remove("play-immersive");
   const r = parseRoute();
   const wasHome = !homeView.hidden;
   const changingView = firstRoute || r.view !== "home" || !wasHome;
@@ -893,4 +894,12 @@ document.addEventListener("click", (e) => {
 });
 
 window.addEventListener("popstate", () => route({ restore: parseRoute().view === "home" && homeView.hidden }));
+
+// a game in the play page can ask for the whole screen on phones (where real full screen isn't there, like iPhone)
+window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "play:immersive") return;
+  const frame = $("#play-stage iframe");
+  if (!frame || e.source !== frame.contentWindow) return;
+  document.body.classList.toggle("play-immersive", !!e.data.on);
+});
 route();
