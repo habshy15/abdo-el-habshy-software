@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سمسم PDF أونلاين</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/apps/smsm-pdf/icon.png">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--line:#e2e6ee;--ink:#1c2230;--muted:#687085;--gold:#d6a21c;--gold-d:#bf8d0e;--green:#1f9d55;--red:#d64545;--r:14px;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+svg{width:18px;height:18px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:11px;cursor:pointer;font-size:14px;font-weight:650;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#c6cdda;background:#fafbfd}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1d1603}
+.btn.primary:hover{background:var(--gold-d);border-color:var(--gold-d)}
+.btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+header img{width:44px;height:44px;border-radius:11px;flex:none}
+header h1{margin:0;font-size:18px;line-height:1.2}
+header p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.grow{flex:1;min-width:0}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 6px}
+.bar .count{color:var(--muted);font-size:13px;margin-inline-end:auto}
+.bar .count b{color:var(--ink)}
+.bar .hint{color:var(--muted);font-size:12px}
+
+main{flex:1;overflow:auto;padding:6px 14px 18px;position:relative;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:8px;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;touch-action:manipulation}
+.tile.first{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,157,85,.14)}
+.tile .num{position:absolute;top:7px;right:7px;z-index:1;background:#6b7386;color:#fff;font-weight:800;font-size:13px;min-width:27px;height:25px;padding:0 7px;border-radius:8px;display:grid;place-items:center}
+.tile.first .num{background:var(--green)}
+.thumb{aspect-ratio:1/1.28;display:grid;place-items:center;background:#f4f6f9;border-radius:9px;overflow:hidden}
+.thumb img{max-width:92%;max-height:92%;box-shadow:0 1px 4px rgba(0,0,0,.2);background:#fff;pointer-events:none;-webkit-user-drag:none;transition:transform .2s}
+.src{font-size:11.5px;color:var(--muted);margin:6px 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;unicode-bidi:plaintext}
+.acts{display:flex;gap:5px}
+.acts button{flex:1;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;display:grid;place-items:center;cursor:pointer;padding:0}
+.acts button:hover{background:#f2f4f8}
+.acts button.del:hover{color:var(--red);border-color:#f0c4c4}
+.acts svg{width:17px;height:17px}
+.tile.ghost{opacity:.22}
+.float{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 16px 36px rgba(20,25,40,.28);transform:rotate(2deg) scale(1.05);cursor:grabbing}
+body.dragging,body.dragging *{cursor:grabbing!important}
+body.exporting main,body.exporting .bar,body.exporting #add{pointer-events:none;opacity:.6}
+
+.empty{min-height:100%;border:2px dashed #c3cad8;border-radius:18px;background:var(--card);display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:28px 16px;cursor:pointer}
+.empty .icons{display:flex;gap:10px;margin-bottom:4px}
+.empty .icons span{width:52px;height:62px;border-radius:9px;display:grid;place-items:end center;padding-bottom:8px;color:#fff;font-weight:800;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.empty h2{margin:0;font-size:20px}
+.empty p{margin:0;color:var(--muted);font-size:14px;max-width:420px;line-height:1.6}
+.empty .safe{font-size:12.5px;color:var(--green);display:flex;gap:6px;align-items:center}
+
+footer{background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status{flex:1;min-width:180px;font-size:13px;color:var(--muted);line-height:1.5}
+.status.err{color:var(--red)}
+.prog{height:6px;background:#e6e9f0;border-radius:4px;overflow:hidden;margin-top:6px}
+.prog[hidden]{display:none}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.size{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.size select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:14px;color:var(--ink)}
+.make{font-size:16px;padding:12px 26px}
+
+body.dropping main::after{content:"ارمي الملفات هنا";position:absolute;inset:8px;z-index:5;border:3px dashed var(--gold);border-radius:18px;background:rgba(214,162,28,.1);display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--gold-d)}
+
+.modal{position:fixed;inset:0;z-index:80;background:rgba(15,18,28,.55);display:grid;place-items:center;padding:14px}
+.modal[hidden]{display:none}
+.box{background:#fff;border-radius:16px;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box h3{margin:0;padding:16px 18px 4px;font-size:18px}
+.box .sub{margin:0;padding:0 18px 10px;color:var(--muted);font-size:13px}
+.box .body{overflow:auto;padding:0 18px;flex:1}
+.box .foot{display:flex;gap:8px;justify-content:flex-start;padding:14px 18px;flex-wrap:wrap}
+.order{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.order li{display:flex;gap:14px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.order li:last-child{border-bottom:0}
+.order b{min-width:64px}
+.order span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.viewer{background:#1d2230;width:min(900px,100%);height:100%}
+.viewer .vtop{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff}
+.viewer .vtop .btn{background:#2b3244;border-color:#3a4258;color:#fff}
+.viewer .vimg{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;padding:10px}
+.viewer .vimg img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;background:#fff;transition:transform .2s}
+.done-ico{width:58px;height:58px;border-radius:50%;background:#e6f6ed;color:var(--green);display:grid;place-items:center;margin:18px auto 0}
+.done-ico svg{width:30px;height:30px}
+.center{text-align:center}
+
+.render-host{position:fixed;top:0;left:-30000px;background:#fff;z-index:-1}
+
+@media (max-width:560px){
+  header{padding:8px 10px}
+  header img{width:38px;height:38px}
+  header h1{font-size:16px}
+  header p{display:none}
+  .bar{padding:8px 10px 4px}
+  .bar .hint{display:none}
+  .bar .count{flex-basis:100%}
+  .bar .btn{flex:1;padding:8px 10px;font-size:13px}
+  main{padding:4px 10px 14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .acts button{height:34px}
+  footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .status{order:-1;flex-basis:100%}
+  .make{flex:1}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../assets/apps/smsm-pdf/icon.png" alt="">
+  <div class="grow">
+    <h1>سمسم PDF</h1>
+    <p>ضيف صور أو PDF أو Word أو Excel، رتّب الصفحات، واعمل PDF.</p>
+  </div>
+  <button class="btn primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>ضيف ملفات</button>
+</header>
+
+<div class="bar" id="bar" hidden>
+  <span class="count" id="count"></span>
+  <span class="hint">اسحب أي صفحة علشان تغيّر مكانها</span>
+  <button class="btn" id="order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>ترتيب الصفحات</button>
+  <button class="btn" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>مسح الكل</button>
+</div>
+
+<main id="main">
+  <div class="empty" id="empty" tabindex="0" role="button">
+    <div class="icons">
+      <span style="background:#e2574c">PDF</span><span style="background:#2b6cd4">Word</span><span style="background:#1e8e4f">Excel</span><span style="background:#8b6cff">صور</span>
+    </div>
+    <h2>ارمي ملفاتك هنا</h2>
+    <p>صور، PDF، Word، أو Excel — كل ملف بيتفك لصفحات، ترتبها زي ما تحب، وبعدين تعمل منها ملف PDF واحد.</p>
+    <button class="btn primary" type="button" tabindex="-1">اختار ملفات</button>
+    <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ملفاتك مابتترفعش على أي سيرفر — كل الشغل على جهازك</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="status" id="status">مستني ملفات…<div class="prog" id="prog" hidden><i></i></div></div>
+  <label class="size">مقاس الصفحة
+    <select id="pagesize">
+      <option value="orig">زي الأصل</option>
+      <option value="a4">A4 طولي</option>
+      <option value="a4l">A4 عرضي</option>
+    </select>
+  </label>
+  <button class="btn primary make" id="make" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15l3 3 3-3"/></svg>اعمل PDF</button>
+</footer>
+
+<input type="file" id="file" multiple hidden
+  accept="image/*,.heic,.heif,.pdf,application/pdf,.doc,.docx,.docm,.dotx,.rtf,.odt,.xls,.xlsx,.xlsm,.xlsb,.ods,.csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+
+<div class="modal" id="m-order" hidden>
+  <div class="box">
+    <h3>ترتيب صفحات الـ PDF</h3>
+    <p class="sub">ده الترتيب اللي هيتكتب بيه الملف. صفحة 1 هي أول صفحة في المعرض.</p>
+    <div class="body"><ol class="order" id="order-list"></ol></div>
+    <div class="foot"><button class="btn primary" data-make>اعمل PDF</button><button class="btn" data-close>قفل</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-view" hidden>
+  <div class="box viewer">
+    <div class="vtop">
+      <b id="v-title" class="grow"></b>
+      <button class="btn" id="v-next" aria-label="الصفحة اللي بعدها">→</button>
+      <button class="btn" id="v-prev" aria-label="الصفحة اللي قبلها">←</button>
+      <button class="btn" data-close>قفل</button>
+    </div>
+    <div class="vimg"><img id="v-img" alt=""></div>
+  </div>
+</div>
+
+<div class="modal" id="m-done" hidden>
+  <div class="box center">
+    <div class="done-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+    <h3>ملف الـ PDF جاهز</h3>
+    <p class="sub" id="done-info"></p>
+    <div class="foot" style="justify-content:center">
+      <a class="btn primary" id="done-dl" download>تحميل الملف</a>
+      <button class="btn" id="done-share" hidden>مشاركة</button>
+      <button class="btn" data-close>قفل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const IC = {
+  zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  rot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>',
+  first: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
+/* 150 DPI like the app: A4 = 1240 × 1754 px */
+const DPI = 150, A4W = 1240, A4H = 1754, MAXE = 2200;
+const pages = []; // {id, blob, thumb, w, h, rot, name}
+let uid = 0, busyCount = 0, queue = Promise.resolve();
+
+const grid = $("#grid"), main = $("#main"), empty = $("#empty"), statusEl = $("#status"), prog = $("#prog");
+const fileInput = $("#file");
+
+/* ---------- status ---------- */
+function setStatus(text, p = null, err = false) {
+  statusEl.firstChild.nodeValue = text;
+  statusEl.classList.toggle("err", err);
+  prog.hidden = p == null;
+  if (p != null) prog.firstElementChild.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + "%";
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+/* ---------- libraries (loaded only when needed) ---------- */
+const loaded = {};
+function loadScript(src) {
+  return (loaded[src] ||= new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("lib " + src));
+    document.head.append(s);
+  }));
+}
+let pdfjsP;
+function getPdfjs() {
+  return (pdfjsP ||= import("./lib/pdf.min.js").then((m) => {
+    m.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.js", location.href).href;
+    return m;
+  }));
+}
+
+/* ---------- helpers ---------- */
+const extOf = (n) => (n.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+function kindOf(f) {
+  const e = extOf(f.name), t = (f.type || "").toLowerCase();
+  if (t.startsWith("image/") || ["png", "jpg", "jpeg", "webp", "bmp", "gif", "tif", "tiff", "heic", "heif", "avif", "jfif"].includes(e)) return "image";
+  if (t === "application/pdf" || e === "pdf") return "pdf";
+  if (["docx", "docm", "dotx"].includes(e) || t.includes("wordprocessingml")) return "word";
+  if (["doc", "rtf", "odt"].includes(e) || t === "application/msword") return "oldword";
+  if (["xlsx", "xls", "xlsm", "xlsb", "ods", "csv"].includes(e) || t.includes("spreadsheet") || t.includes("ms-excel")) return "excel";
+  return "other";
+}
+const pg = (n) => (n === 1 ? "صفحة واحدة" : n === 2 ? "صفحتين" : n <= 10 ? `${n} صفحات` : `${n} صفحة`);
+function userErr(msg) { const e = new Error(msg); e.userMsg = msg; return e; }
+function loadImg(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+function canvasOf(w, h) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+const toBlob = (c, q = 0.9) => new Promise((r) => c.toBlob(r, "image/jpeg", q));
+function fitBox(w, h, max) { const s = Math.min(1, max / Math.max(w, h)); return [Math.round(w * s), Math.round(h * s)]; }
+
+async function addCanvas(c, name) {
+  const blob = await toBlob(c, 0.9);
+  const [tw, th] = fitBox(c.width, c.height, 360);
+  const t = canvasOf(tw, th);
+  t.getContext("2d").drawImage(c, 0, 0, tw, th);
+  const tb = await toBlob(t, 0.8);
+  pages.push({ id: ++uid, blob, thumb: URL.createObjectURL(tb), w: c.width, h: c.height, rot: 0, name });
+  renderSoon();
+}
+
+/* ---------- unpackers ---------- */
+async function addImage(f) {
+  const url = URL.createObjectURL(f);
+  try {
+    let img;
+    try { img = await loadImg(url); }
+    catch { throw userErr("المتصفح ده مش بيفتح الصيغة دي — جرّب JPG أو PNG"); }
+    const [w, h] = fitBox(img.naturalWidth, img.naturalHeight, 2500);
+    const c = canvasOf(w, h);
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    await addCanvas(c, f.name);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function addPdf(f, label) {
+  const pdfjs = await getPdfjs();
+  let doc;
+  try {
+    doc = await pdfjs.getDocument({
+      data: new Uint8Array(await f.arrayBuffer()),
+      cMapUrl: "lib/cmaps/", cMapPacked: true, standardFontDataUrl: "lib/standard_fonts/",
+    }).promise;
+  } catch (e) {
+    if (e && e.name === "PasswordException") throw userErr("الملف عليه باسوورد — افتحه وشيل الباسوورد الأول");
+    throw userErr("الملف ده مش PDF سليم");
+  }
+  const n = doc.numPages;
+  for (let i = 1; i <= n; i++) {
+    setStatus(`${label}: بيفتح صفحة ${i} من ${n}…`, i / n);
+    const page = await doc.getPage(i);
+    let vp = page.getViewport({ scale: DPI / 72 });
+    const fit = Math.min(1, MAXE / Math.max(vp.width, vp.height));
+    if (fit < 1) vp = page.getViewport({ scale: (DPI / 72) * fit });
+    const c = canvasOf(vp.width, vp.height);
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp, background: "#fff" }).promise;
+    await addCanvas(c, n > 1 ? `${f.name} · ص ${i}` : f.name);
+    page.cleanup();
+  }
+  await doc.destroy();
+}
+
+/* render an element into page images, a "window" at a time.
+   el: the content (inside vp, which clips it). cutAt(offset, winH, canvas) → css px to advance. */
+async function paginate(vp, el, { W, winH, ratio, total, pageW, pageH, padT, padX = 0, label, name, cutAt, ctr = { n: 0 } }) {
+  const opts = (h) => ({ pixelRatio: ratio, backgroundColor: "#fff", skipFonts: true, width: W, height: h });
+  // small enough → one capture, then slice it (much faster); else capture a page-window at a time
+  let full = null;
+  if (W * ratio * total * ratio <= 14e6 && total * ratio <= 15000) {
+    setStatus(`${label}: بيجهز الصفحات…`, 0.1);
+    vp.style.height = total + "px"; el.style.transform = "";
+    await tick();
+    full = await htmlToImage.toCanvas(vp, opts(total));
+  }
+  vp.style.height = winH + "px";
+  let offset = 0, guard = 0;
+  while (offset < total - 2) {
+    const n = ++ctr.n;
+    setStatus(`${label}: بيجهز صفحة ${n}…`, offset / total);
+    let shot = full, sy = Math.round(offset * ratio);
+    if (!full) {
+      el.style.transform = `translateY(${-offset}px)`;
+      await tick();
+      shot = await htmlToImage.toCanvas(vp, opts(winH));
+      sy = 0;
+    }
+    let adv = Math.min(winH, total - offset);
+    if (offset + winH < total) adv = cutAt(offset, winH, shot, sy);
+    if (adv < winH * 0.3) adv = winH;
+    const page = canvasOf(pageW, pageH);
+    const hPx = Math.min(Math.round(adv * ratio), shot.height - sy);
+    page.getContext("2d").drawImage(shot, 0, sy, shot.width, hPx, padX, padT, shot.width, hPx);
+    await addCanvas(page, `${name} · ص ${n}`);
+    offset += adv;
+    if (++guard > 400) break;
+  }
+}
+
+/* look upward from the bottom of a window for an empty (white) row to cut at */
+function whiteCut(shot, ratio, winH, sy = 0) {
+  const ctx = shot.getContext("2d");
+  const h = Math.min(Math.round(winH * ratio), shot.height - sy), w = shot.width, from = Math.round(h * 0.8);
+  const data = ctx.getImageData(0, sy + from, w, h - from).data;
+  const step = Math.max(1, Math.floor(w / 300));
+  for (let y = h - from - 1; y >= 0; y--) {
+    let ok = true;
+    for (let x = 0; x < w; x += step) {
+      const i = (y * w + x) * 4;
+      if (data[i] < 235 || data[i + 1] < 235 || data[i + 2] < 235) { ok = false; break; }
+    }
+    if (ok) return (from + y) / ratio;
+  }
+  return winH;
+}
+
+async function addWord(f, label) {
+  await loadScript("lib/jszip.min.js");
+  await loadScript("lib/docx-preview.min.js");
+  await loadScript("lib/html-to-image.js");
+  const host = document.createElement("div");
+  host.className = "render-host";
+  document.body.append(host);
+  try {
+    const box = document.createElement("div");
+    host.append(box);
+    try {
+      await docx.renderAsync(await f.arrayBuffer(), box, null, {
+        inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: true,
+        renderHeaders: false, renderFooters: false, renderFootnotes: true, renderEndnotes: true,
+        experimental: true, useBase64URL: true,
+      });
+    } catch (e) { console.error(e); throw userErr("مقدرناش نقرا ملف الـ Word ده"); }
+    await document.fonts?.ready;
+    const sections = [...box.querySelectorAll("section.docx")];
+    if (!sections.length) throw userErr("ملف الـ Word فاضي");
+    const ctr = { n: 0 };
+    for (const sec of sections) {
+      const cs = getComputedStyle(sec);
+      const W = sec.offsetWidth;
+      const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+      const pageHcss = parseFloat(cs.minHeight) || W * Math.SQRT2;
+      sec.style.paddingTop = "0"; sec.style.paddingBottom = "0"; sec.style.minHeight = "0";
+      sec.style.margin = "0"; sec.style.boxShadow = "none";
+      const vp = document.createElement("div");
+      vp.style.cssText = `width:${W}px;overflow:hidden;position:relative;background:#fff`;
+      sec.replaceWith(vp); vp.append(sec);
+      const total = Math.max(1, sec.offsetHeight);
+      const winH = Math.max(100, pageHcss - padT - padB);
+      const ratio = A4W / W;
+      await paginate(vp, sec, {
+        W, winH, ratio, total, label, name: f.name, ctr,
+        pageW: A4W, pageH: Math.round(pageHcss * ratio), padT: Math.round(padT * ratio),
+        cutAt: (off, wh, shot, sy) => whiteCut(shot, ratio, wh, sy),
+      });
+      vp.remove();
+    }
+  } finally { host.remove(); }
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function addExcel(f, label) {
+  await loadScript("lib/xlsx.full.min.js");
+  await loadScript("lib/html-to-image.js");
+  let wb;
+  try { wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: true, dense: true }); }
+  catch (e) { console.error(e); throw userErr("مقدرناش نقرا ملف الـ Excel ده"); }
+  const host = document.createElement("div");
+  host.className = "render-host";
+  document.body.append(host);
+  let any = false;
+  try {
+    for (const sn of wb.SheetNames) {
+      const ws = wb.Sheets[sn];
+      if (!ws || !ws["!ref"]) continue;
+      const rng = XLSX.utils.decode_range(ws["!ref"]);
+      if (rng.e.r - rng.s.r > 3000) { rng.e.r = rng.s.r + 3000; ws["!ref"] = XLSX.utils.encode_range(rng); }
+      const html = XLSX.utils.sheet_to_html(ws, { header: "", footer: "" });
+      const sheet = document.createElement("div");
+      sheet.innerHTML = html;
+      const table = sheet.querySelector("table");
+      if (!table || !table.rows.length || !table.textContent.trim()) continue;
+      any = true;
+      const rtl = /[؀-ۿ]/.test(table.textContent);
+      sheet.style.cssText = `display:inline-block;padding:0;background:#fff;color:#111;direction:${rtl ? "rtl" : "ltr"};font:12px/1.35 Calibri,Arial,"Segoe UI",Tahoma,sans-serif`;
+      const title = document.createElement("div");
+      title.textContent = sn;
+      title.style.cssText = "font-weight:700;font-size:14px;padding:0 0 8px";
+      sheet.prepend(title);
+      table.style.cssText = "border-collapse:collapse";
+      for (const td of table.querySelectorAll("td,th")) td.style.cssText = "border:1px solid #b9c0cc;padding:3px 7px;vertical-align:top;" + (td.textContent.length > 40 ? "white-space:pre-wrap;min-width:220px;max-width:340px;word-break:break-word" : "white-space:nowrap");
+      if (table.rows[0]) for (const td of table.rows[0].cells) { td.style.background = "#eef1f6"; td.style.fontWeight = "700"; }
+      const vp = document.createElement("div");
+      vp.style.cssText = "overflow:hidden;position:relative;background:#fff;display:inline-block";
+      vp.append(sheet); host.append(vp);
+      const W = Math.ceil(sheet.offsetWidth), total = sheet.offsetHeight;
+      vp.style.width = W + "px";
+      // pick orientation: portrait if it fits, else landscape (shrunk to fit width)
+      const M = 70; // page margin in px (150 dpi)
+      const land = (W / (A4W - 2 * M)) > 1.15;
+      const pageW = land ? A4H : A4W, pageH = land ? A4W : A4H;
+      const ratio = Math.min(1.7, (pageW - 2 * M) / W);
+      const winH = (pageH - 2 * M) / ratio;
+      // cut points at row edges
+      const top0 = sheet.getBoundingClientRect().top;
+      const edges = [...table.rows].map((r) => r.getBoundingClientRect().bottom - top0);
+      await paginate(vp, sheet, {
+        W, winH, ratio, total, label, name: `${f.name} · ${sn}`,
+        pageW, pageH, padT: M, padX: rtl ? Math.round(pageW - M - W * ratio) : M,
+        cutAt: (off) => {
+          let best = 0;
+          for (const e of edges) { if (e - off <= winH) best = e - off; else break; }
+          return best || winH;
+        },
+      });
+      vp.remove();
+    }
+  } finally { host.remove(); }
+  if (!any) throw userErr("ملف الـ Excel فاضي");
+}
+
+/* ---------- adding files ---------- */
+function addFiles(list) {
+  const files = [...list].filter(Boolean);
+  if (!files.length) return;
+  busyCount++; updateChrome();
+  queue = queue.then(async () => {
+    const errors = [];
+    let added = 0;
+    for (const [i, f] of files.entries()) {
+      const label = files.length > 1 ? `${f.name} (${i + 1}/${files.length})` : f.name;
+      setStatus(`${label}: بيفتح…`, 0);
+      await tick();
+      const before = pages.length;
+      try {
+        const k = kindOf(f);
+        if (k === "image") await addImage(f);
+        else if (k === "pdf") await addPdf(f, label);
+        else if (k === "word") await addWord(f, label);
+        else if (k === "excel") await addExcel(f, label);
+        else if (k === "oldword") throw userErr("الصيغة القديمة دي مش مدعومة أونلاين — افتحه في Word واحفظه كـ .docx");
+        else throw userErr("نوع الملف ده مش مدعوم");
+      } catch (e) {
+        console.error(e);
+        errors.push(`«${f.name}»: ${e.userMsg || "حصلت مشكلة وإحنا بنفتحه"}`);
+      }
+      added += pages.length - before;
+    }
+    busyCount--; renderNow();
+    if (errors.length) setStatus((added ? `اتضاف ${pg(added)}. ` : "") + errors.join(" — "), null, true);
+    else setStatus(`اتضاف ${pg(added)} في آخر المعرض.`);
+  });
+}
+
+$("#add").onclick = () => fileInput.click();
+empty.onclick = () => fileInput.click();
+empty.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && fileInput.click();
+fileInput.onchange = () => { addFiles(fileInput.files); fileInput.value = ""; };
+
+let dragDepth = 0;
+const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("dropping"); });
+addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dropping"); } });
+addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove("dropping");
+  addFiles(e.dataTransfer.files);
+});
+addEventListener("paste", (e) => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+
+/* ---------- gallery ---------- */
+let raf = 0;
+function renderSoon() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderNow(); }); }
+function tileFor(p) {
+  const t = document.createElement("div");
+  t.className = "tile"; t.dataset.id = p.id;
+  t.innerHTML = `<span class="num"></span><div class="thumb"><img alt=""></div><div class="src"></div>
+    <div class="acts"><button data-a="view" title="عرض">${IC.zoom}</button><button data-a="rot" title="لف 90°">${IC.rot}</button><button data-a="first" title="خليها الأولى">${IC.first}</button><button data-a="del" class="del" title="شيل">${IC.del}</button></div>`;
+  $("img", t).src = p.thumb;
+  $(".src", t).textContent = p.name;
+  return t;
+}
+const tiles = new Map();
+function renderNow() {
+  const ids = new Set(pages.map((p) => p.id));
+  for (const [id, t] of tiles) if (!ids.has(id)) { t.remove(); tiles.delete(id); }
+  pages.forEach((p, i) => {
+    let t = tiles.get(p.id);
+    if (!t) { t = tileFor(p); tiles.set(p.id, t); }
+    if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
+    $(".num", t).textContent = i + 1;
+    t.classList.toggle("first", i === 0);
+    $("img", t).style.transform = p.rot ? `rotate(${p.rot}deg)${p.rot % 180 ? " scale(.78)" : ""}` : "";
+  });
+  updateChrome();
+}
+function updateChrome() {
+  const n = pages.length;
+  empty.hidden = n > 0;
+  $("#bar").hidden = n === 0;
+  $("#count").innerHTML = `<b>${pg(n)}</b> · الإطار الأخضر هو صفحة 1`;
+  $("#make").disabled = n === 0 || busyCount > 0;
+  $("#clear").disabled = busyCount > 0;
+}
+const idxOf = (id) => pages.findIndex((p) => p.id === +id);
+
+grid.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  const i = idxOf(b.closest(".tile").dataset.id);
+  if (i < 0) return;
+  const a = b.dataset.a;
+  if (a === "view") openViewer(i);
+  else if (a === "rot") { pages[i].rot = (pages[i].rot + 90) % 360; renderNow(); }
+  else if (a === "first") { if (i) { flip(() => pages.unshift(pages.splice(i, 1)[0])); setStatus("بقت الصفحة الأولى."); } }
+  else if (a === "del") { const [p] = pages.splice(i, 1); URL.revokeObjectURL(p.thumb); renderNow(); setStatus("اتشالت صفحة."); }
+});
+
+$("#clear").onclick = () => {
+  if (!pages.length || !confirm("تمسح كل الصفحات؟")) return;
+  pages.splice(0).forEach((p) => URL.revokeObjectURL(p.thumb));
+  renderNow(); setStatus("المعرض فاضي.");
+};
+
+/* smooth re-order animation */
+function flip(change) {
+  const before = new Map([...tiles].map(([id, t]) => [id, t.getBoundingClientRect()]));
+  change(); renderNow();
+  for (const [id, t] of tiles) {
+    const a = before.get(id); if (!a || t.classList.contains("ghost")) continue;
+    const b = t.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) continue;
+    t.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+  }
+}
+
+/* ---------- drag to re-order (mouse: drag; touch: press & hold then drag) ---------- */
+let drag = null;
+grid.addEventListener("pointerdown", (e) => {
+  if (e.button > 0 || e.target.closest("button")) return;
+  const tile = e.target.closest(".tile");
+  if (!tile || busyCount) return;
+  drag = { tile, id: +tile.dataset.id, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, on: false, touch: e.pointerType !== "mouse" };
+  if (drag.touch) drag.timer = setTimeout(() => startDrag(), 260);
+});
+addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  drag.cx = e.clientX; drag.cy = e.clientY;
+  const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+  if (!drag.on) {
+    if (drag.touch) { if (moved > 10) cancelDrag(); }
+    else if (moved > 6) startDrag();
+    return;
+  }
+  moveDrag();
+});
+addEventListener("pointerup", endDrag);
+addEventListener("pointercancel", () => (drag?.on ? endDrag() : cancelDrag()));
+document.addEventListener("touchmove", (e) => { if (drag?.on) e.preventDefault(); }, { passive: false });
+document.addEventListener("contextmenu", (e) => { if (e.target.closest(".tile")) e.preventDefault(); });
+
+function cancelDrag() { if (drag) clearTimeout(drag.timer); drag = null; }
+function startDrag() {
+  if (!drag) return;
+  const r = drag.tile.getBoundingClientRect();
+  const fl = drag.tile.cloneNode(true);
+  fl.classList.add("float");
+  fl.style.width = r.width + "px"; fl.style.height = r.height + "px";
+  document.body.append(fl);
+  Object.assign(drag, { on: true, fl, dx: drag.x - r.left, dy: drag.y - r.top });
+  drag.tile.classList.add("ghost");
+  document.body.classList.add("dragging");
+  navigator.vibrate?.(12);
+  moveDrag();
+  scrollLoop();
+}
+function moveDrag() {
+  const { fl, cx, cy } = drag;
+  fl.style.left = cx - drag.dx + "px"; fl.style.top = cy - drag.dy + "px";
+  const under = document.elementFromPoint(cx, cy)?.closest?.(".tile:not(.float)");
+  if (!under || under === drag.tile) return;
+  const from = idxOf(drag.id), to = idxOf(under.dataset.id);
+  if (from < 0 || to < 0 || from === to) return;
+  flip(() => pages.splice(to, 0, pages.splice(from, 1)[0]));
+}
+function scrollLoop() {
+  if (!drag?.on) return;
+  const r = main.getBoundingClientRect(), edge = 70;
+  let v = 0;
+  if (drag.cy < r.top + edge) v = -Math.ceil((r.top + edge - drag.cy) / 5);
+  else if (drag.cy > r.bottom - edge) v = Math.ceil((drag.cy - (r.bottom - edge)) / 5);
+  if (v) { main.scrollTop += v; moveDrag(); }
+  requestAnimationFrame(scrollLoop);
+}
+function endDrag() {
+  if (!drag) return;
+  clearTimeout(drag.timer);
+  if (drag.on) {
+    drag.fl.remove();
+    drag.tile.classList.remove("ghost");
+    document.body.classList.remove("dragging");
+    renderNow();
+    setStatus(`الصفحة بقت رقم ${idxOf(drag.id) + 1}.`);
+  }
+  drag = null;
+}
+
+/* ---------- modals ---------- */
+document.querySelectorAll(".modal").forEach((m) => {
+  m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.hidden = true; });
+});
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll(".modal").forEach((m) => (m.hidden = true));
+  if (!$("#m-view").hidden) { if (e.key === "ArrowLeft") $("#v-prev").click(); if (e.key === "ArrowRight") $("#v-next").click(); }
+});
+
+$("#order").onclick = () => {
+  $("#order-list").innerHTML = pages.map((p, i) => `<li><b>صفحة ${i + 1}</b><span>${esc(p.name)}</span></li>`).join("");
+  $("#m-order").hidden = false;
+};
+$("#m-order [data-make]").onclick = () => { $("#m-order").hidden = true; makePdf(); };
+
+let vIdx = 0, vUrl = null;
+function openViewer(i) {
+  vIdx = (i + pages.length) % pages.length;
+  const p = pages[vIdx];
+  if (vUrl) URL.revokeObjectURL(vUrl);
+  vUrl = URL.createObjectURL(p.blob);
+  const img = $("#v-img");
+  img.src = vUrl;
+  img.style.transform = p.rot ? `rotate(${p.rot}deg)` : "";
+  $("#v-title").textContent = `صفحة ${vIdx + 1} من ${pages.length} — ${p.name}`;
+  $("#m-view").hidden = false;
+}
+$("#v-next").onclick = () => openViewer(vIdx + 1);
+$("#v-prev").onclick = () => openViewer(vIdx - 1);
+
+/* ---------- export ---------- */
+$("#make").onclick = makePdf;
+let outUrl = null;
+async function makePdf() {
+  if (!pages.length || busyCount) return;
+  busyCount++; updateChrome();
+  document.body.classList.add("exporting");
+  try {
+    setStatus("بيجهز ملف الـ PDF…", 0);
+    await loadScript("lib/pdf-lib.min.js");
+    const { PDFDocument } = PDFLib;
+    const pdf = await PDFDocument.create();
+    const mode = $("#pagesize").value;
+    for (const [i, p] of pages.entries()) {
+      setStatus(`بيكتب صفحة ${i + 1} من ${pages.length}…`, i / pages.length);
+      await tick();
+      const quarter = p.rot % 180 !== 0;
+      const iw = quarter ? p.h : p.w, ih = quarter ? p.w : p.h;
+      let bytes, pw, ph;
+      if (mode === "orig") {
+        pw = (iw * 72) / DPI; ph = (ih * 72) / DPI;
+        if (!p.rot) bytes = await p.blob.arrayBuffer();
+        else bytes = await (await toBlob(await drawRotated(p, iw, ih, iw, ih), 0.92)).arrayBuffer();
+      } else {
+        const land = mode === "a4l";
+        const cw = land ? A4H : A4W, ch = land ? A4W : A4H;
+        pw = land ? 842 : 595; ph = land ? 595 : 842;
+        bytes = await (await toBlob(await drawRotated(p, iw, ih, cw, ch), 0.92)).arrayBuffer();
+      }
+      const img = await pdf.embedJpg(bytes);
+      const page = pdf.addPage([pw, ph]);
+      page.drawImage(img, { x: 0, y: 0, width: pw, height: ph });
+    }
+    pdf.setTitle(fileBase());
+    pdf.setCreator("SMSM PDF Online — ABDO EL HABSHY SOFTWARE");
+    pdf.setProducer("SMSM PDF Online");
+    setStatus("بيحفظ…", 1);
+    const out = await pdf.save();
+    const blob = new Blob([out], { type: "application/pdf" });
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outUrl = URL.createObjectURL(blob);
+    const name = fileBase() + ".pdf";
+    const dl = $("#done-dl");
+    dl.href = outUrl; dl.download = name;
+    $("#done-info").textContent = `${name} · ${pg(pages.length)} · ${fmtSize(blob.size)}`;
+    const file = new File([blob], name, { type: "application/pdf" });
+    const sh = $("#done-share");
+    sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+    sh.onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
+    $("#m-done").hidden = false;
+    setStatus(`اتعمل PDF فيه ${pg(pages.length)}.`);
+  } catch (e) {
+    console.error(e);
+    setStatus("حصلت مشكلة وإحنا بنعمل الملف — جرّب تاني بعدد صفحات أقل.", null, true);
+  } finally { busyCount--; document.body.classList.remove("exporting"); updateChrome(); }
+}
+async function drawRotated(p, iw, ih, cw, ch) {
+  const url = URL.createObjectURL(p.blob);
+  try {
+    const img = await loadImg(url);
+    const c = canvasOf(cw, ch), x = c.getContext("2d");
+    const s = Math.min(cw / iw, ch / ih);
+    x.translate(cw / 2, ch / 2);
+    x.rotate((p.rot * Math.PI) / 180);
+    x.drawImage(img, (-p.w * s) / 2, (-p.h * s) / 2, p.w * s, p.h * s);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+function fileBase() {
+  const n = (pages[0]?.name || "").split(" · ")[0].replace(/\.[^.]+$/, "").trim();
+  return (n || "SMSM-PDF").replace(/[\\/:*?"<>|]+/g, "-");
+}
+const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + " ميجا" : Math.max(1, Math.round(b / 1024)) + " كيلو");
+
+updateChrome();
+})();
+</script>
+</body>
+</html>

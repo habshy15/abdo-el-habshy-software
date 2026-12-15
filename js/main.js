@@ -80,7 +80,8 @@ const norm = (s = "") =>
     .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 const haystack = (a) => norm([a.name, a.nameEn, a.tagline, a.category, ...(a.tags || [])].join(" "));
 
-function playBtn(app, cls = "btn btn-primary", label = "العب أونلاين") {
+const playLabel = (app) => (app.play && app.play.cta) || "العب أونلاين";
+function playBtn(app, cls = "btn btn-primary", label = playLabel(app)) {
   return app.play ? `<a class="${cls}" href="${playUrl(app)}" data-magnetic>${icon("play")}${label}</a>` : "";
 }
 
@@ -198,7 +199,7 @@ $("#hero-count").textContent = `${APPS.length === 2 ? "تطبيقين" : `${APPS
 const featured = APPS.find((a) => a.featured) || APPS[0];
 if (featured) {
   $("#hero-featured").href = featured.play ? playUrl(featured) : appUrl(featured);
-  $("#hero-featured").textContent = featured.play ? `العب ${featured.name} أونلاين` : `حمّل ${featured.name}`;
+  $("#hero-featured").textContent = featured.play ? (featured.play.cta ? `${featured.play.cta}` : `العب ${featured.name} أونلاين`) : `حمّل ${featured.name}`;
 } else $("#hero-featured").remove();
 
 // marquee — steady speed (~45px/s), seamless loop
@@ -432,7 +433,7 @@ function detailHTML(app) {
     const btns = opts.map((o, i) =>
       `<a class="btn ${i === 0 && !playFirst ? "btn-primary" : "btn-ghost"} btn-download" data-magnetic href="${esc(o.href)}" ${linkAttrs(o.href, o.file)}>
         <span class="ico">${icon(o.icon)}</span><span>${o.title}<small>${esc(o.sub)}</small></span></a>`);
-    const play = app.play ? `<a class="btn ${playFirst || !opts.length ? "btn-primary" : "btn-ghost"} btn-download" data-magnetic href="${playUrl(app)}"><span class="ico">${icon("play")}</span><span>العب أونلاين<small>في المتصفح — من غير تحميل</small></span></a>` : "";
+    const play = app.play ? `<a class="btn ${playFirst || !opts.length ? "btn-primary" : "btn-ghost"} btn-download" data-magnetic href="${playUrl(app)}"><span class="ico">${icon("play")}</span><span>${esc(playLabel(app))}<small>في المتصفح — من غير تحميل</small></span></a>` : "";
     if (!opts.length && !app.play) return `<span class="btn btn-primary btn-download" aria-disabled="true"><span class="ico">${icon("download")}</span><span>التحميل قريبًا<small>الرابط هيتفعل قريب</small></span></span>`;
     return playFirst ? play + btns.join("") : btns.join("") + play;
   };
@@ -492,7 +493,7 @@ function detailHTML(app) {
       <div data-reveal>
         ${(app.requirements || []).length ? `<h2 class="sub-h sm">متطلبات التشغيل</h2>
         <ul class="req">${app.requirements.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-        ${(app.install || []).length ? `<h2 class="sub-h sm">طريقة التثبيت</h2>
+        ${(app.install || []).length ? `<h2 class="sub-h sm">${esc(app.installTitle || "طريقة التثبيت")}</h2>
         <ol class="req steps">${app.install.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>` : ""}
         ${(app.changelog || []).length ? `<div class="changelog"><h3>سجل التحديثات</h3>${app.changelog
           .map((c) => `<div class="cl-item"><b dir="ltr">v${esc(c.version)}</b> <span class="muted">— ${esc(c.date || "")}</span><ul>${(c.notes || []).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`)
@@ -537,7 +538,7 @@ function playHTML(app) {
     <div class="play-layout">
       <aside class="play-side"><div class="ad-slot ad-sky" data-ad="play_right" data-ad-min-width="1520"></div></aside>
       <div class="play-stage" id="play-stage">
-        <div class="play-loading"><span class="spinner"></span>بيحمّل اللعبة…</div>
+        <div class="play-loading"><span class="spinner"></span>${esc(p.loading || "بيحمّل اللعبة…")}</div>
         <iframe src="${esc(url(p.src))}" title="${esc(p.title || app.name)}" allow="fullscreen"></iframe>
       </div>
       <aside class="play-side"><div class="ad-slot ad-sky" data-ad="play_left" data-ad-min-width="1520"></div></aside>
