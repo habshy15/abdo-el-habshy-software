@@ -66,3 +66,5 @@ Copy-Item "C:\Users\Habshy\Desktop\حرامي اسكندريه\حرامي اسك
 Copy-Item "C:\Users\Habshy\Desktop\القنبلة\القنبلة.html" "games\bomb-party\game.html"
 ```
 وحدّث `version` و`changelog` في `js/apps-data.js`.
+
+سيرفر الرومات بتاع الأونلاين منفصل (Cloudflare Worker اسمه `bomb-party-rooms`) وكوده في `القنبلة\server`. لو عدّلته: من الفولدر ده شغّل `npx wrangler deploy`.
