@@ -612,11 +612,9 @@ body.play-immersive { overflow: hidden; }
 body.play-immersive .play-page { z-index: 1000; }
 body.play-immersive .play-stage {
   position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100vh; height: 100dvh; min-height: 0; max-width: none;
-  border-radius: 0; border: 0; box-shadow: none; background: #000;
-  /* keep the game clear of the iPhone notch, rounded corners and home bar (a game inside a frame can't see them) */
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-radius: 0; border: 0; box-shadow: none;
 }
-/* ✕ to leave the cover-the-page full screen (iPhone), only when the person turned it on */
+/* iPhone only: ✕ to leave the cover-the-page full screen the button turned on */
 .play-exit {
   display: none; position: absolute; z-index: 3;
   top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left));

@@ -908,12 +908,13 @@ window.addEventListener("message", (e) => {
   setImmersive("game", e.data.on);
 });
 /* ---------------- full screen on the play page ----------------
-   Real full screen where the browser has it (computer, Android, iPad). iPhone has none for pages,
-   so there the game covers the whole page instead ("immersive"), and the real thing is the Home Screen icon.
-   Two things can ask for it: the person (the button) and the game itself (while playing on a phone). */
+   Computer, Android, iPad: the browser's real full screen, same as always.
+   iPhone has none for pages, so there (only) the button makes the game cover the whole page,
+   and the real thing is the Home Screen icon.
+   The game itself can also ask to cover the page while playing on a phone ("play:immersive"). */
 const imm = { user: false, game: false };
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+const STANDALONE = IS_IOS && (navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
 function applyImmersive() {
   document.body.classList.toggle("play-immersive", imm.user || imm.game);
   document.body.classList.toggle("play-imm-user", imm.user && !imm.game); // the ✕ only shows when the person turned it on
@@ -924,20 +925,16 @@ function setImmersive(who, on) {
   if (!imm.user || imm.game) { const tip = $(".play-tip"); if (tip) tip.hidden = true; } // the tip goes once the game starts
 }
 function toggleFullscreen(stage) {
-  if (document.fullscreenElement || document.webkitFullscreenElement) {
-    (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  const real = stage.requestFullscreen || stage.webkitRequestFullscreen;
+  if (!IS_IOS || (real && (document.fullscreenEnabled || document.webkitFullscreenEnabled))) {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else real?.call(stage);
     return;
   }
+  // iPhone
   if (imm.user) return setImmersive("user", false);
-  const cover = () => { setImmersive("user", true); homeScreenTip(stage); };
-  const real = stage.requestFullscreen || stage.webkitRequestFullscreen;
-  if (!real || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return cover();
-  try {
-    const p = real.call(stage);
-    if (p && p.catch) p.catch(cover);
-  } catch { return cover(); }
-  // some browsers (inside apps) never answer: cover the page instead
-  setTimeout(() => { if (!document.fullscreenElement && !document.webkitFullscreenElement && !imm.user) cover(); }, 900);
+  setImmersive("user", true);
+  homeScreenTip(stage);
 }
 // iPhone in Safari: say once or twice how to get rid of the Safari bars for real
 function homeScreenTip(stage) {
@@ -955,6 +952,7 @@ function homeScreenTip(stage) {
 }
 // name + icon the iPhone uses when the play page is added to the Home Screen
 function setHomeScreenApp(app) {
+  if (!IS_IOS) return;
   const head = document.head;
   let title = $('meta[name="apple-mobile-web-app-title"]', head);
   let icon = $('link[rel="apple-touch-icon"]', head);

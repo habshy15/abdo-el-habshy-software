@@ -6,10 +6,17 @@
   <title>ABDO EL HABSHY SOFTWARE</title>
   <meta name="description" content="ABDO EL HABSHY SOFTWARE — تطبيقات موبايل وويندوز ذكية. حمّل تطبيقات مجانية مع شرح مفصل وصور لكل تطبيق." />
   <meta name="theme-color" content="#07070f" />
-  <!-- iPhone: a game added to the Home Screen opens as its own app, with no Safari bars -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- iPhone only: a game added to the Home Screen opens as its own app, with no Safari bars -->
+  <script>
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+      for (const [name, content] of [["apple-mobile-web-app-capable", "yes"], ["apple-mobile-web-app-status-bar-style", "black"]]) {
+        const m = document.createElement("meta");
+        m.name = name;
+        m.content = content;
+        document.head.append(m);
+      }
+    }
+  </script>
   <meta property="og:title" content="ABDO EL HABSHY SOFTWARE" />
   <meta property="og:description" content="تطبيقات موبايل وويندوز ذكية." />
   <meta property="og:type" content="website" />
