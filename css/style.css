@@ -614,6 +614,13 @@ body.play-immersive .play-stage {
   position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100vh; height: 100dvh; min-height: 0; max-width: none;
   border-radius: 0; border: 0; box-shadow: none;
 }
+/* iPhone / iPad only: nothing covers anything, the page holds the game alone and is exactly one screen tall.
+   (a fixed layer got cut to the height of the page behind it, which hid the bottom half and the buttons) */
+html.ios-cover, html.ios-cover body { overflow: visible; overscroll-behavior: none; }
+html.ios-cover :is(.site-header, .site-footer, .noise, .spotlight, .play-top, .play-info, .play-side, .play-page > .ad-slot) { display: none !important; }
+html.ios-cover .play-page { position: static; padding: 0; }
+html.ios-cover .play-layout { display: block; }
+html.ios-cover body.play-immersive .play-stage { position: relative; inset: auto; z-index: auto; }
 /* iPhone only: ✕ to leave the cover-the-page full screen the button turned on */
 .play-exit {
   display: none; position: absolute; z-index: 3;

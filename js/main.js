@@ -916,7 +916,15 @@ const imm = { user: false, game: false };
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const STANDALONE = IS_IOS && (navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
 function applyImmersive() {
-  document.body.classList.toggle("play-immersive", imm.user || imm.game);
+  const on = imm.user || imm.game, root = document.documentElement;
+  if (IS_IOS && on !== root.classList.contains("ios-cover")) {
+    // iPhone/iPad cut a covering layer to the height of the page behind it, so there the page itself becomes the game
+    if (on) imm.scrollY = window.scrollY;
+    root.classList.toggle("ios-cover", on);
+    lenis?.resize();
+    scrollToY(on ? 0 : imm.scrollY);
+  }
+  document.body.classList.toggle("play-immersive", on);
   document.body.classList.toggle("play-imm-user", imm.user && !imm.game); // the ✕ only shows when the person turned it on
 }
 function setImmersive(who, on) {
@@ -938,7 +946,7 @@ function toggleFullscreen(stage) {
 }
 // iPhone in Safari: say once or twice how to get rid of the Safari bars for real
 function homeScreenTip(stage) {
-  if (!IS_IOS || STANDALONE) return;
+  if (!IS_IOS || STANDALONE || !/Version\/.*Safari\//.test(navigator.userAgent)) return; // not inside TikTok, Facebook…
   let n = 0;
   try { n = +localStorage.getItem("homeScreenTip") || 0; localStorage.setItem("homeScreenTip", n + 1); } catch { /* fine */ }
   if (n >= 3) return;
