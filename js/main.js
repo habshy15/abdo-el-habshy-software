@@ -539,7 +539,7 @@ function playHTML(app) {
       <aside class="play-side"><div class="ad-slot ad-sky" data-ad="play_right" data-ad-min-width="1520"></div></aside>
       <div class="play-stage" id="play-stage">
         <div class="play-loading"><span class="spinner"></span>${esc(p.loading || "بيحمّل اللعبة…")}</div>
-        <iframe src="${esc(url(p.src))}" title="${esc(p.title || app.name)}" allow="fullscreen"></iframe>
+        <iframe src="${esc(url(p.src))}" title="${esc(p.title || app.name)}" allow="fullscreen${p.mic ? "; microphone; autoplay" : ""}"></iframe>
         <button class="play-exit" type="button" data-exit-immersive aria-label="اخرج من ملء الشاشة" title="اخرج من ملء الشاشة">✕</button>
         <div class="play-tip" role="status" hidden></div>
       </div>
