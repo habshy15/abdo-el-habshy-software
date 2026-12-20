@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تحكّم شريط القنبلة</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap");
+  :root{ --gold:#ffb703; --pink:#ff4d6d; --bg:#120a22; --card:#1c1233; --line:#33264f; --txt:#f3eaff; --mut:#a899c7; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; background:radial-gradient(1200px 600px at 50% -10%, #241640, var(--bg)); color:var(--txt);
+        font-family:"Cairo","Segoe UI",Tahoma,sans-serif; padding:22px; }
+  .wrap{ max-width:760px; margin:0 auto; }
+  h1{ font-weight:900; font-size:26px; margin:0 0 4px; text-align:center; }
+  h1 span{ color:var(--gold); }
+  .sub{ text-align:center; color:var(--mut); margin:0 0 18px; font-size:14px; }
+
+  .preview{ background:#0b0712; border:1px solid var(--line); border-radius:16px; padding:0; overflow:hidden;
+            margin-bottom:18px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .preview .label{ font-size:12px; color:var(--mut); padding:8px 14px; border-bottom:1px solid var(--line); }
+  iframe{ width:100%; height:150px; border:0; display:block; background:transparent; }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; }
+  label{ display:block; font-weight:800; font-size:14px; margin:0 0 7px; }
+  .hint{ color:var(--mut); font-weight:600; font-size:12px; }
+  input[type=text], textarea{ width:100%; background:#140c26; color:var(--txt); border:1px solid var(--line);
+     border-radius:11px; padding:12px 14px; font-family:inherit; font-size:16px; font-weight:700; }
+  textarea{ resize:vertical; min-height:58px; }
+  .row{ margin-bottom:16px; }
+  .row:last-child{ margin-bottom:0; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:520px){ .grid{ grid-template-columns:1fr; } }
+
+  .colorbox{ display:flex; align-items:center; gap:10px; }
+  input[type=color]{ width:52px; height:40px; border:1px solid var(--line); border-radius:10px; background:#140c26; padding:3px; cursor:pointer; }
+  .swatches{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+  .sw{ width:26px; height:26px; border-radius:50%; border:2px solid #0006; cursor:pointer; }
+
+  input[type=range]{ width:100%; accent-color:var(--pink); height:28px; }
+  .speedval{ font-weight:900; color:var(--gold); }
+
+  .chk{ display:flex; align-items:center; gap:10px; font-weight:800; }
+  .chk input{ width:20px; height:20px; accent-color:var(--pink); }
+
+  .urlrow{ display:flex; gap:10px; margin-top:6px; }
+  #url{ flex:1; direction:ltr; text-align:left; font-size:13px; font-weight:600; }
+  button{ font-family:inherit; font-weight:900; border:0; border-radius:11px; padding:12px 18px; cursor:pointer; font-size:15px; }
+  .primary{ background:linear-gradient(90deg,var(--pink),#ff7aa0); color:#2a0012; }
+  .ghost{ background:#241a3c; color:var(--txt); border:1px solid var(--line); }
+  .btns{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .ok{ color:#7CFC98; font-weight:800; font-size:13px; margin-top:8px; min-height:16px; }
+  .steps{ color:var(--mut); font-size:13px; line-height:1.9; margin:6px 0 0; padding-inline-start:18px; }
+  .steps b{ color:var(--txt); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎛️ تحكّم في <span>شريط القنبلة</span></h1>
+  <p class="sub">اكتب اللي عايزه، غيّر اللون والسرعة، وانسخ الرابط لـ OBS / تيكتوك</p>
+
+  <div class="preview">
+    <div class="label">👁️ معاينة حية</div>
+    <iframe id="pv" title="preview"></iframe>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label>النص <span class="hint">— اللي هيتحرك على الشريط</span></label>
+      <textarea id="text">لينك لعبة القنبلة عندي في البايو — خش ونلعب سوا!</textarea>
+    </div>
+    <div class="row">
+      <label>الكلمة المميزة <span class="hint">— اختياري، هتطلع بلون مختلف</span></label>
+      <input type="text" id="hl" placeholder="مثلاً: القنبلة" value="القنبلة">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div class="row">
+        <label>لون الإطار والتوهّج</label>
+        <div class="colorbox"><input type="color" id="color" value="#ff4d6d"><span class="hint">لون الشريط الأساسي</span></div>
+        <div class="swatches" data-for="color">
+          <span class="sw" style="background:#ff4d6d" data-c="#ff4d6d"></span>
+          <span class="sw" style="background:#00e0ff" data-c="#00e0ff"></span>
+          <span class="sw" style="background:#39ff14" data-c="#39ff14"></span>
+          <span class="sw" style="background:#ffb703" data-c="#ffb703"></span>
+          <span class="sw" style="background:#b14dff" data-c="#b14dff"></span>
+          <span class="sw" style="background:#ff7a00" data-c="#ff7a00"></span>
+        </div>
+      </div>
+      <div class="row">
+        <label>لون الكلمة المميزة</label>
+        <div class="colorbox"><input type="color" id="accent" value="#ffb703"><span class="hint">لون الكلمة + القنبلة</span></div>
+        <div class="swatches" data-for="accent">
+          <span class="sw" style="background:#ffb703" data-c="#ffb703"></span>
+          <span class="sw" style="background:#ffffff" data-c="#ffffff"></span>
+          <span class="sw" style="background:#00e0ff" data-c="#00e0ff"></span>
+          <span class="sw" style="background:#39ff14" data-c="#39ff14"></span>
+          <span class="sw" style="background:#ff4d6d" data-c="#ff4d6d"></span>
+          <span class="sw" style="background:#b14dff" data-c="#b14dff"></span>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <label>لون الخلفية</label>
+      <div class="colorbox"><input type="color" id="bg" value="#1a0b2e"><span class="hint">خلفية الشريط نفسه</span></div>
+      <div class="swatches" data-for="bg">
+        <span class="sw" style="background:#1a0b2e" data-c="#1a0b2e"></span>
+        <span class="sw" style="background:#0b1026" data-c="#0b1026"></span>
+        <span class="sw" style="background:#05140f" data-c="#05140f"></span>
+        <span class="sw" style="background:#2a0510" data-c="#2a0510"></span>
+        <span class="sw" style="background:#101418" data-c="#101418"></span>
+        <span class="sw" style="background:#000000" data-c="#000000"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label>السرعة: <span class="speedval" id="spv">120</span> <span class="hint">(أكبر = أسرع)</span></label>
+      <input type="range" id="speed" min="40" max="300" step="5" value="120">
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="bomb" checked> إظهار القنبلة 💣</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>🔗 الرابط لـ OBS / تيكتوك</label>
+    <div class="urlrow">
+      <input type="text" id="url" readonly>
+      <button class="primary" id="copy">انسخ</button>
+    </div>
+    <div class="ok" id="ok"></div>
+    <div class="btns">
+      <button class="ghost" id="open">افتح الشريط في تاب جديد</button>
+      <button class="ghost" id="reset">رجّع الافتراضي</button>
+    </div>
+    <ul class="steps">
+      <li>في OBS: <b>+ → Browser</b>، الصق الرابط، العرض <b>1920</b> والطول <b>160</b>.</li>
+      <li>لو غيّرت أي حاجة هنا: انسخ الرابط تاني وحدّثه في مصدر الـ Browser (Properties → URL).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const text=$('text'), hl=$('hl'), color=$('color'), accent=$('accent'), bg=$('bg'),
+        speed=$('speed'), spv=$('spv'), bomb=$('bomb'), pv=$('pv'), url=$('url'), ok=$('ok');
+
+  const DEF = { text:'لينك لعبة القنبلة عندي في البايو — خش ونلعب سوا!', hl:'القنبلة',
+                color:'#ff4d6d', accent:'#ffb703', bg:'#1a0b2e', speed:'120', bomb:true };
+
+  const overlayBase = new URL('bomb-ticker.html', location.href).href;
+
+  function buildURL(){
+    const p = new URLSearchParams();
+    p.set('text', text.value.trim());
+    if (hl.value.trim()) p.set('hl', hl.value.trim());
+    p.set('color', color.value);
+    p.set('accent', accent.value);
+    p.set('bg', bg.value);
+    p.set('speed', speed.value);
+    if (!bomb.checked) p.set('bomb','0');
+    return overlayBase + '?' + p.toString();
+  }
+
+  let tmr;
+  function update(previewNow){
+    spv.textContent = speed.value;
+    const u = buildURL();
+    url.value = u;
+    // تأخير بسيط للمعاينة عشان ماتعملش reload مع كل حرف
+    clearTimeout(tmr);
+    tmr = setTimeout(()=>{ pv.src = u; }, previewNow ? 0 : 350);
+  }
+
+  ['input','change'].forEach(ev=>{
+    [text,hl,color,accent,bg,speed,bomb].forEach(el=> el.addEventListener(ev, ()=>update(false)));
+  });
+
+  document.querySelectorAll('.swatches').forEach(box=>{
+    const target = $(box.dataset.for);
+    box.querySelectorAll('.sw').forEach(sw=>{
+      sw.addEventListener('click', ()=>{ target.value = sw.dataset.c; update(true); });
+    });
+  });
+
+  $('copy').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(url.value); }
+    catch(e){ url.select(); document.execCommand('copy'); }
+    ok.textContent = '✓ اتنسخ! الصقه في OBS';
+    setTimeout(()=> ok.textContent='', 2500);
+  });
+
+  $('open').addEventListener('click', ()=> window.open(buildURL(), '_blank'));
+
+  $('reset').addEventListener('click', ()=>{
+    text.value=DEF.text; hl.value=DEF.hl; color.value=DEF.color; accent.value=DEF.accent;
+    bg.value=DEF.bg; speed.value=DEF.speed; bomb.checked=DEF.bomb; update(true);
+  });
+
+  update(true);
+</script>
+</body>
+</html>

@@ -6,44 +6,82 @@
 <title>شريط القنبلة</title>
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@800;900&display=swap");
+  :root{
+    --neon:#ff4d6d;      /* لون الإطار/التوهج/الفاصل */
+    --accent:#ffb703;    /* لون الكلمة المميزة + القنبلة */
+    --bg1:#1a0b2e; --bg2:#2b0f45;
+  }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; }
   .bar {
     position: relative; width: calc(100% - 24px); height: 92px; border-radius: 46px; overflow: hidden;
-    background: linear-gradient(90deg, #1a0b2e, #2b0f45 50%, #1a0b2e);
-    border: 3px solid #ff4d6d;
-    box-shadow: 0 0 18px rgba(255, 77, 109, .7), inset 0 0 22px rgba(124, 58, 237, .45);
+    background: linear-gradient(90deg, var(--bg1), var(--bg2) 50%, var(--bg1));
+    border: 3px solid var(--neon);
+    box-shadow: 0 0 18px var(--neon), inset 0 0 22px rgba(124, 58, 237, .45);
     animation: glow 1.6s ease-in-out infinite alternate;
   }
-  @keyframes glow { to { box-shadow: 0 0 34px rgba(255, 77, 109, 1), inset 0 0 22px rgba(124, 58, 237, .6); border-color: #ffb703; } }
+  @keyframes glow { to { box-shadow: 0 0 34px var(--neon), inset 0 0 22px rgba(124, 58, 237, .6); border-color: var(--accent); } }
   .bar::before, .bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 70px; z-index: 2; }
-  .bar::before { left: 0;  background: linear-gradient(90deg, #1a0b2e, transparent); }
-  .bar::after  { right: 0; background: linear-gradient(-90deg, #1a0b2e, transparent); }
+  .bar::before { left: 0;  background: linear-gradient(90deg, var(--bg1), transparent); }
+  .bar::after  { right: 0; background: linear-gradient(-90deg, var(--bg1), transparent); }
   .track { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; direction: ltr;
            animation: move 18s linear infinite; }
   /* Arabic ticker: moves left to right so the start of each sentence comes in first */
   @keyframes move { from { transform: translateX(-50%); } to { transform: translateX(0); } }
   .item { direction: rtl; font: 900 44px/1 "Cairo", "Segoe UI", Tahoma, sans-serif; color: #fff; padding: 0 34px;
           text-shadow: 0 2px 0 #000, 0 0 12px rgba(255, 183, 3, .55); }
-  .item b { color: #ffb703; }
+  .item b { color: var(--accent); }
   .bomb { display: inline-block; animation: shake .5s ease-in-out infinite; }
   @keyframes shake { 0%,100% { transform: rotate(-10deg) scale(1); } 50% { transform: rotate(10deg) scale(1.15); } }
-  .sep { color: #ff4d6d; font: 900 40px/1 sans-serif; }
+  .sep { color: var(--neon); font: 900 40px/1 sans-serif; }
 </style>
 </head>
 <body>
   <div class="bar"><div class="track" id="t"></div></div>
 <script>
-  // One sentence, repeated enough to fill twice the bar width, so the loop never shows a gap.
-  const one = '<span class="item"><span class="bomb">💣</span> لينك لعبة <b>القنبلة</b> عندي في البايو — خش ونلعب سوا! <span class="bomb">💣</span></span><span class="sep">✦</span>';
+  // ===== الإعدادات تتقرا من الرابط =====
+  // ?text=...&hl=...&color=%23ff4d6d&accent=%23ffb703&speed=120&bomb=1
+  const q = new URLSearchParams(location.search);
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const text   = q.get('text')   || 'لينك لعبة القنبلة عندي في البايو — خش ونلعب سوا!';
+  const hl     = q.get('hl')     || '';
+  const neon   = q.get('color')  || q.get('neon') || '#ff4d6d';
+  const accent = q.get('accent') || '#ffb703';
+  const speed  = Math.max(20, parseFloat(q.get('speed')) || 120); // بكسل/ثانية
+  const showBomb = q.get('bomb') !== '0';
+
+  document.documentElement.style.setProperty('--neon', neon);
+  document.documentElement.style.setProperty('--accent', accent);
+
+  // لون الخلفية (اختياري) — نحسب درجة أفتح شوية للتدرّج
+  const bg = q.get('bg');
+  if (bg) {
+    const lighten = (hex, amt) => {
+      let h = hex.replace('#',''); if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+      const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+      const m = v => Math.round(v + (255 - v) * amt).toString(16).padStart(2,'0');
+      return '#' + m(r) + m(g) + m(b);
+    };
+    document.documentElement.style.setProperty('--bg1', bg);
+    document.documentElement.style.setProperty('--bg2', lighten(bg, 0.14));
+  }
+
+  let safe = esc(text);
+  if (hl) { const h = esc(hl); if (h) safe = safe.split(h).join('<b>' + h + '</b>'); }
+
+  const bL = showBomb ? '<span class="bomb">💣</span> ' : '';
+  const bR = showBomb ? ' <span class="bomb">💣</span>' : '';
+  const one = '<span class="item">' + bL + safe + bR + '</span><span class="sep">✦</span>';
+
   const t = document.getElementById("t");
   t.innerHTML = one;
   const w = t.scrollWidth || 900;
   const n = Math.max(2, Math.ceil((window.innerWidth * 2) / w));
   const half = one.repeat(n);
   t.innerHTML = half + half;
-  // keep the speed the same whatever the bar width: about 120 px per second
-  t.style.animationDuration = (t.scrollWidth / 2 / 120) + "s";
+  // تثبيت السرعة مهما كان عرض الشريط
+  t.style.animationDuration = (t.scrollWidth / 2 / speed) + "s";
 </script>
 </body>
 </html>
