@@ -49,7 +49,7 @@ main{flex:1;overflow:auto;padding:6px 14px 18px;position:relative;-webkit-overfl
 .tile.ghost{opacity:.22}
 .float{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 16px 36px rgba(20,25,40,.28);transform:rotate(2deg) scale(1.05);cursor:grabbing}
 body.dragging,body.dragging *{cursor:grabbing!important}
-body.exporting main,body.exporting .bar,body.exporting #add{pointer-events:none;opacity:.6}
+body.exporting main,body.exporting .bar,body.exporting .scan,body.exporting .size,body.exporting #add{pointer-events:none;opacity:.6}
 
 .empty{min-height:100%;border:2px dashed #c3cad8;border-radius:18px;background:var(--card);display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:28px 16px;cursor:pointer}
 .empty .icons{display:flex;gap:10px;margin-bottom:4px}
@@ -67,6 +67,9 @@ footer{background:var(--card);border-top:1px solid var(--line);padding:10px 14px
 .size{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .size select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:14px;color:var(--ink)}
 .make{font-size:16px;padding:12px 26px}
+.scan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 14px 6px;padding:10px 12px;border:1px solid #ecd08a;background:#fff8e6;border-radius:12px;font-size:13.5px;line-height:1.5}
+.scan span{flex:1;min-width:200px}
+.scan .x{padding:9px 11px}
 
 body.dropping main::after{content:"ارمي الملفات هنا";position:absolute;inset:8px;z-index:5;border:3px dashed var(--gold);border-radius:18px;background:rgba(214,162,28,.1);display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--gold-d)}
 
@@ -107,7 +110,11 @@ body.dropping main::after{content:"ارمي الملفات هنا";position:abso
   .acts button{height:34px}
   footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
   .status{order:-1;flex-basis:100%}
-  .make{flex:1}
+  .make{flex:1 1 100%}
+  .size{flex:1;flex-direction:column;align-items:stretch;gap:3px;font-size:12px}
+  .size select{flex:1;min-width:0;width:100%}
+  .scan{margin:4px 10px 6px}
+  .scan .btn:not(.x){flex:1}
 }
 </style>
 </head>
@@ -116,7 +123,7 @@ body.dropping main::after{content:"ارمي الملفات هنا";position:abso
   <img src="../../assets/apps/smsm-pdf/icon.png" alt="">
   <div class="grow">
     <h1>سمسم PDF</h1>
-    <p>ضيف صور أو PDF أو Word أو Excel، رتّب الصفحات، واعمل PDF.</p>
+    <p>ضيف صور أو PDF أو Word أو Excel، رتّب الصفحات، واعمل PDF أو Word.</p>
   </div>
   <button class="btn primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>ضيف ملفات</button>
 </header>
@@ -128,13 +135,20 @@ body.dropping main::after{content:"ارمي الملفات هنا";position:abso
   <button class="btn" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>مسح الكل</button>
 </div>
 
+<div class="scan" id="scan" hidden>
+  <span id="scan-text"></span>
+  <button class="btn primary" data-fmt="ocr">حوّله PDF مقروء</button>
+  <button class="btn primary" data-fmt="word">حوّله Word</button>
+  <button class="btn x" id="scan-x" aria-label="إخفاء">✕</button>
+</div>
+
 <main id="main">
   <div class="empty" id="empty" tabindex="0" role="button">
     <div class="icons">
       <span style="background:#e2574c">PDF</span><span style="background:#2b6cd4">Word</span><span style="background:#1e8e4f">Excel</span><span style="background:#8b6cff">صور</span>
     </div>
     <h2>ارمي ملفاتك هنا</h2>
-    <p>صور، PDF، Word، أو Excel — كل ملف بيتفك لصفحات، ترتبها زي ما تحب، وبعدين تعمل منها ملف PDF واحد.</p>
+    <p>صور، PDF، Word، أو Excel — كل ملف بيتفك لصفحات، ترتبها زي ما تحب، وبعدين تعمل منها ملف PDF واحد. ولو عندك سكان، نقرا كلامه ونطلّعه PDF مقروء أو Word.</p>
     <button class="btn primary" type="button" tabindex="-1">اختار ملفات</button>
     <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ملفاتك مابتترفعش على أي سيرفر — كل الشغل على جهازك</span>
   </div>
@@ -143,14 +157,22 @@ body.dropping main::after{content:"ارمي الملفات هنا";position:abso
 
 <footer>
   <div class="status" id="status">مستني ملفات…<div class="prog" id="prog" hidden><i></i></div></div>
-  <label class="size">مقاس الصفحة
+  <label class="size">نوع الملف
+    <select id="fmt">
+      <option value="pdf">PDF عادي</option>
+      <option value="ocr">PDF مقروء (بحث ونسخ)</option>
+      <option value="word">Word (كلام يتعدّل)</option>
+    </select>
+  </label>
+  <label class="size" id="sizebox">مقاس الصفحة
     <select id="pagesize">
       <option value="orig">زي الأصل</option>
       <option value="a4">A4 طولي</option>
       <option value="a4l">A4 عرضي</option>
     </select>
   </label>
-  <button class="btn primary make" id="make" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15l3 3 3-3"/></svg>اعمل PDF</button>
+  <button class="btn primary make" id="make" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15l3 3 3-3"/></svg><span id="make-t">اعمل PDF</span></button>
+  <button class="btn make" id="cancel" hidden>إلغاء</button>
 </footer>
 
 <input type="file" id="file" multiple hidden
@@ -158,10 +180,10 @@ body.dropping main::after{content:"ارمي الملفات هنا";position:abso
 
 <div class="modal" id="m-order" hidden>
   <div class="box">
-    <h3>ترتيب صفحات الـ PDF</h3>
+    <h3>ترتيب الصفحات</h3>
     <p class="sub">ده الترتيب اللي هيتكتب بيه الملف. صفحة 1 هي أول صفحة في المعرض.</p>
     <div class="body"><ol class="order" id="order-list"></ol></div>
-    <div class="foot"><button class="btn primary" data-make>اعمل PDF</button><button class="btn" data-close>قفل</button></div>
+    <div class="foot"><button class="btn primary" data-make>اعمل الملف</button><button class="btn" data-close>قفل</button></div>
   </div>
 </div>
 
@@ -180,7 +202,7 @@ body.dropping main::after{content:"ارمي الملفات هنا";position:abso
 <div class="modal" id="m-done" hidden>
   <div class="box center">
     <div class="done-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
-    <h3>ملف الـ PDF جاهز</h3>
+    <h3 id="done-t">ملف الـ PDF جاهز</h3>
     <p class="sub" id="done-info"></p>
     <div class="foot" style="justify-content:center">
       <a class="btn primary" id="done-dl" download>تحميل الملف</a>
@@ -203,8 +225,8 @@ const IC = {
 
 /* 150 DPI like the app: A4 = 1240 × 1754 px */
 const DPI = 150, A4W = 1240, A4H = 1754, MAXE = 2200;
-const pages = []; // {id, blob, thumb, w, h, rot, name}
-let uid = 0, busyCount = 0, queue = Promise.resolve();
+const pages = []; // {id, blob, thumb, w, h, rot, name, pdf?: {file, n}, scan?: bool}
+let scanHidden = false, uid = 0, busyCount = 0, queue = Promise.resolve();
 
 const grid = $("#grid"), main = $("#main"), empty = $("#empty"), statusEl = $("#status"), prog = $("#prog");
 const fileInput = $("#file");
@@ -260,13 +282,13 @@ function canvasOf(w, h) {
 const toBlob = (c, q = 0.9) => new Promise((r) => c.toBlob(r, "image/jpeg", q));
 function fitBox(w, h, max) { const s = Math.min(1, max / Math.max(w, h)); return [Math.round(w * s), Math.round(h * s)]; }
 
-async function addCanvas(c, name) {
+async function addCanvas(c, name, extra) {
   const blob = await toBlob(c, 0.9);
   const [tw, th] = fitBox(c.width, c.height, 360);
   const t = canvasOf(tw, th);
   t.getContext("2d").drawImage(c, 0, 0, tw, th);
   const tb = await toBlob(t, 0.8);
-  pages.push({ id: ++uid, blob, thumb: URL.createObjectURL(tb), w: c.width, h: c.height, rot: 0, name });
+  pages.push({ id: ++uid, blob, thumb: URL.createObjectURL(tb), w: c.width, h: c.height, rot: 0, name, ...extra });
   renderSoon();
 }
 
@@ -284,15 +306,18 @@ async function addImage(f) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-async function addPdf(f, label) {
+async function openPdf(f) {
   const pdfjs = await getPdfjs();
+  return pdfjs.getDocument({
+    data: new Uint8Array(await f.arrayBuffer()),
+    cMapUrl: "lib/cmaps/", cMapPacked: true, standardFontDataUrl: "lib/standard_fonts/",
+  }).promise;
+}
+
+async function addPdf(f, label) {
   let doc;
-  try {
-    doc = await pdfjs.getDocument({
-      data: new Uint8Array(await f.arrayBuffer()),
-      cMapUrl: "lib/cmaps/", cMapPacked: true, standardFontDataUrl: "lib/standard_fonts/",
-    }).promise;
-  } catch (e) {
+  try { doc = await openPdf(f); }
+  catch (e) {
     if (e && e.name === "PasswordException") throw userErr("الملف عليه باسوورد — افتحه وشيل الباسوورد الأول");
     throw userErr("الملف ده مش PDF سليم");
   }
@@ -305,7 +330,9 @@ async function addPdf(f, label) {
     if (fit < 1) vp = page.getViewport({ scale: (DPI / 72) * fit });
     const c = canvasOf(vp.width, vp.height);
     await page.render({ canvasContext: c.getContext("2d"), viewport: vp, background: "#fff" }).promise;
-    await addCanvas(c, n > 1 ? `${f.name} · ص ${i}` : f.name);
+    // a page with (almost) no real text in it is a scan: just a picture of the words
+    const text = await page.getTextContent().then((t) => t.items.map((x) => x.str || "").join("").trim(), () => "");
+    await addCanvas(c, n > 1 ? `${f.name} · ص ${i}` : f.name, { pdf: { file: f, n: i }, scan: text.length < 12 });
     page.cleanup();
   }
   await doc.destroy();
@@ -474,6 +501,7 @@ async function addExcel(f, label) {
 function addFiles(list) {
   const files = [...list].filter(Boolean);
   if (!files.length) return;
+  scanHidden = false;
   busyCount++; updateChrome();
   queue = queue.then(async () => {
     const errors = [];
@@ -556,7 +584,19 @@ function updateChrome() {
   $("#count").innerHTML = `<b>${pg(n)}</b> · الإطار الأخضر هو صفحة 1`;
   $("#make").disabled = n === 0 || busyCount > 0;
   $("#clear").disabled = busyCount > 0;
+  const scans = pages.filter((p) => p.scan).length;
+  $("#scan").hidden = !scans || busyCount > 0 || scanHidden;
+  $("#scan-text").textContent = `فيه ${pg(scans)} سكان (صورة مش كلام). تحب نقرا الكلام اللي فيها؟`;
+  const fmt = $("#fmt").value;
+  $("#sizebox").hidden = fmt === "word";
+  $("#make-t").textContent = fmt === "word" ? "اعمل Word" : fmt === "ocr" ? "اعمل PDF مقروء" : "اعمل PDF";
 }
+$("#fmt").onchange = updateChrome;
+$("#scan-x").onclick = () => { scanHidden = true; updateChrome(); };
+$("#scan").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-fmt]");
+  if (b) { $("#fmt").value = b.dataset.fmt; updateChrome(); makeFile(); }
+});
 const idxOf = (id) => pages.findIndex((p) => p.id === +id);
 
 grid.addEventListener("click", (e) => {
@@ -674,7 +714,7 @@ $("#order").onclick = () => {
   $("#order-list").innerHTML = pages.map((p, i) => `<li><b>صفحة ${i + 1}</b><span>${esc(p.name)}</span></li>`).join("");
   $("#m-order").hidden = false;
 };
-$("#m-order [data-make]").onclick = () => { $("#m-order").hidden = true; makePdf(); };
+$("#m-order [data-make]").onclick = () => { $("#m-order").hidden = true; makeFile(); };
 
 let vIdx = 0, vUrl = null;
 function openViewer(i) {
@@ -692,60 +732,397 @@ $("#v-next").onclick = () => openViewer(vIdx + 1);
 $("#v-prev").onclick = () => openViewer(vIdx - 1);
 
 /* ---------- export ---------- */
-$("#make").onclick = makePdf;
+$("#make").onclick = makeFile;
 let outUrl = null;
-async function makePdf() {
+async function makeFile() {
   if (!pages.length || busyCount) return;
+  const fmt = $("#fmt").value;
   busyCount++; updateChrome();
   document.body.classList.add("exporting");
   try {
-    setStatus("بيجهز ملف الـ PDF…", 0);
-    await loadScript("lib/pdf-lib.min.js");
-    const { PDFDocument } = PDFLib;
-    const pdf = await PDFDocument.create();
-    const mode = $("#pagesize").value;
-    for (const [i, p] of pages.entries()) {
-      setStatus(`بيكتب صفحة ${i + 1} من ${pages.length}…`, i / pages.length);
-      await tick();
-      const quarter = p.rot % 180 !== 0;
-      const iw = quarter ? p.h : p.w, ih = quarter ? p.w : p.h;
-      let bytes, pw, ph;
-      if (mode === "orig") {
-        pw = (iw * 72) / DPI; ph = (ih * 72) / DPI;
-        if (!p.rot) bytes = await p.blob.arrayBuffer();
-        else bytes = await (await toBlob(await drawRotated(p, iw, ih, iw, ih), 0.92)).arrayBuffer();
-      } else {
-        const land = mode === "a4l";
-        const cw = land ? A4H : A4W, ch = land ? A4W : A4H;
-        pw = land ? 842 : 595; ph = land ? 595 : 842;
-        bytes = await (await toBlob(await drawRotated(p, iw, ih, cw, ch), 0.92)).arrayBuffer();
-      }
-      const img = await pdf.embedJpg(bytes);
-      const page = pdf.addPage([pw, ph]);
-      page.drawImage(img, { x: 0, y: 0, width: pw, height: ph });
-    }
-    pdf.setTitle(fileBase());
-    pdf.setCreator("SMSM PDF Online — ABDO EL HABSHY SOFTWARE");
-    pdf.setProducer("SMSM PDF Online");
-    setStatus("بيحفظ…", 1);
-    const out = await pdf.save();
-    const blob = new Blob([out], { type: "application/pdf" });
-    if (outUrl) URL.revokeObjectURL(outUrl);
-    outUrl = URL.createObjectURL(blob);
-    const name = fileBase() + ".pdf";
-    const dl = $("#done-dl");
-    dl.href = outUrl; dl.download = name;
-    $("#done-info").textContent = `${name} · ${pg(pages.length)} · ${fmtSize(blob.size)}`;
-    const file = new File([blob], name, { type: "application/pdf" });
-    const sh = $("#done-share");
-    sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
-    sh.onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
-    $("#m-done").hidden = false;
-    setStatus(`اتعمل PDF فيه ${pg(pages.length)}.`);
+    let read = null;
+    if (fmt !== "pdf") read = await readPages(fmt === "ocr");
+    if (read && !read.some((r) => r.paras.length)) throw userErr("ملقيناش كلام واضح في الصفحات دي — جرّب سكان أوضح، أو لف الصفحة لو مقلوبة.");
+    const blob = fmt === "word" ? await buildWord(read) : await buildPdf(read);
+    const blank = read ? read.filter((r) => !r.paras.length).length : 0;
+    showDone(blob, fmt, blank);
   } catch (e) {
-    console.error(e);
-    setStatus("حصلت مشكلة وإحنا بنعمل الملف — جرّب تاني بعدد صفحات أقل.", null, true);
+    if (e === CANCELLED) setStatus("اتلغى — الصفحات زي ما هي.");
+    else {
+      console.error(e);
+      setStatus(e.userMsg || "حصلت مشكلة وإحنا بنعمل الملف — جرّب تاني بعدد صفحات أقل.", null, true);
+    }
   } finally { busyCount--; document.body.classList.remove("exporting"); updateChrome(); }
+}
+
+function showDone(blob, fmt, blank) {
+  if (outUrl) URL.revokeObjectURL(outUrl);
+  outUrl = URL.createObjectURL(blob);
+  const name = fileBase() + (fmt === "word" ? ".docx" : ".pdf");
+  const dl = $("#done-dl");
+  dl.href = outUrl; dl.download = name;
+  $("#done-t").textContent = fmt === "word" ? "ملف الـ Word جاهز" : fmt === "ocr" ? "الـ PDF المقروء جاهز" : "ملف الـ PDF جاهز";
+  $("#done-info").textContent = `${name} · ${pg(pages.length)} · ${fmtSize(blob.size)}`
+    + (fmt === "pdf" ? "" : " — راجع الكلام والأرقام قبل ما تعتمد عليه، القراءة ممكن تغلط في حرف.")
+    + (blank ? ` (${pg(blank)} من غير كلام واضح${fmt === "word" ? "، حطيناها صورة" : ""})` : "");
+  const file = new File([blob], name, { type: blob.type });
+  const sh = $("#done-share");
+  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  sh.onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
+  $("#m-done").hidden = false;
+  setStatus(`اتعمل ${fmt === "word" ? "Word" : fmt === "ocr" ? "PDF مقروء" : "PDF"} من ${pg(pages.length)}.`);
+}
+
+/* read: null, or the recognised pages whose invisible text goes over the pictures */
+async function buildPdf(read) {
+  setStatus("بيجهز ملف الـ PDF…", 0);
+  await loadScript("lib/pdf-lib.min.js");
+  const pdf = await PDFLib.PDFDocument.create();
+  const mode = $("#pagesize").value;
+  let fontRef = null;
+  if (read) { // the reader's own empty font: any letter, no shape
+    const src = await PDFLib.PDFDocument.load(new Uint8Array(read[0].font));
+    const fonts = src.getPage(0).node.Resources().lookup(PDFLib.PDFName.of("Font"), PDFLib.PDFDict);
+    fontRef = PDFLib.PDFObjectCopier.for(src.context, pdf.context).copy(fonts.values()[0]);
+  }
+  for (const [i, p] of pages.entries()) {
+    setStatus(`بيكتب صفحة ${i + 1} من ${pages.length}…`, i / pages.length);
+    await tick();
+    const quarter = p.rot % 180 !== 0;
+    const iw = quarter ? p.h : p.w, ih = quarter ? p.w : p.h;
+    let bytes, pw, ph;
+    if (mode === "orig") {
+      pw = (iw * 72) / DPI; ph = (ih * 72) / DPI;
+      if (!p.rot) bytes = await p.blob.arrayBuffer();
+      else bytes = await (await toBlob(await drawRotated(p, iw, ih, iw, ih), 0.92)).arrayBuffer();
+    } else {
+      const land = mode === "a4l";
+      const cw = land ? A4H : A4W, ch = land ? A4W : A4H;
+      pw = land ? 842 : 595; ph = land ? 595 : 842;
+      bytes = await (await toBlob(await drawRotated(p, iw, ih, cw, ch), 0.92)).arrayBuffer();
+    }
+    const img = await pdf.embedJpg(bytes);
+    const page = pdf.addPage([pw, ph]);
+    page.drawImage(img, { x: 0, y: 0, width: pw, height: ph });
+    if (read && read[i].lines.length) {
+      const s = Math.min(pw / iw, ph / ih); // same fit as the picture
+      textLayer(pdf, page, fontRef, read[i], (pw - iw * s) / 2, (ph - ih * s) / 2, (iw * s) / read[i].w);
+    }
+  }
+  pdf.setTitle(fileBase());
+  pdf.setCreator("SMSM PDF Online — ABDO EL HABSHY SOFTWARE");
+  pdf.setProducer("SMSM PDF Online");
+  setStatus("بيحفظ…", 1);
+  return new Blob([await pdf.save()], { type: "application/pdf" });
+}
+
+/* ---------- reading the words (OCR: Arabic + English, on the device) ---------- */
+const CANCELLED = new Error("cancelled");
+const LIBFAIL = "قارئ الكلام ماتحمّلش — اتأكد من النت وجرّب تاني.";
+async function readPages(wantPdf) {
+  const cancelBtn = $("#cancel"), makeBtn = $("#make");
+  let cancel;
+  const cancelled = new Promise((_, rej) => (cancel = () => rej(CANCELLED)));
+  cancelled.catch(() => {});
+  cancelBtn.onclick = () => cancel();
+  cancelBtn.hidden = false; makeBtn.hidden = true;
+  const workers = [], docs = new Map(), out = new Array(pages.length), part = new Map();
+  let done = 0, next = 0, stop = false;
+  const show = () => {
+    if (stop) return;
+    let p = done; for (const v of part.values()) p += v;
+    setStatus(`بيقرا الكلام: خلص ${done} من ${pages.length}…`, p / pages.length);
+  };
+  const base = new URL("lib/ocr/", location.href).href.replace(/\/$/, "");
+  const reader = async (lang, id) => {
+    let w;
+    try {
+      w = await Tesseract.createWorker(lang, 1, {
+        workerPath: base + "/worker.min.js", corePath: base, langPath: base, workerBlobURL: false,
+        logger: (m) => { if (lang === "ara" && m.status === "recognizing text" && part.has(id)) { part.set(id, m.progress * 0.9); show(); } },
+        errorHandler: (e) => console.error(e),
+      });
+    } catch (e) { console.error(e); throw userErr(LIBFAIL); }
+    if (stop) { w.terminate(); throw CANCELLED; }
+    workers.push(w);
+    await w.setParameters({ tessedit_pageseg_mode: "3", user_defined_dpi: "200" });
+    return w;
+  };
+  /* each language reads the page alone, then the surer word wins: reading both at once
+     turns Arabic words into random English letters */
+  const lane = async (id) => {
+    const [ara, eng] = await Promise.all([reader("ara", id), reader("eng", id)]);
+    while (!stop && next < pages.length) {
+      const i = next++;
+      part.set(id, 0); show();
+      const c = await ocrCanvas(pages[i], docs);
+      const [a, e] = await Promise.all([
+        ara.recognize(c, { pdfTextOnly: true }, { blocks: true, text: false, pdf: wantPdf && i === 0 }),
+        eng.recognize(c, {}, { blocks: true, text: false }),
+      ]);
+      const al = linesOf(a.data).filter((l) => l.conf >= 50), el = linesOf(e.data);
+      // rows with ink that no line covers were skipped by the reader: read each strip again
+      for (const st of unreadStrips(c, al.concat(el.filter((l) => l.conf >= 80 && /[A-Za-z]{3}/.test(l.words.map((w) => w.t).join("")))))) {
+        if (stop) return;
+        const [ra, re] = await Promise.all([ara, eng].map(async (w) => {
+          await w.setParameters({ tessedit_pageseg_mode: "6" });
+          const r = await w.recognize(c, { rectangle: st }, { blocks: true, text: false });
+          await w.setParameters({ tessedit_pageseg_mode: "3" });
+          return linesOf(r.data);
+        }));
+        al.push(...ra.filter((x) => x.conf >= 50 && !al.some((y) => sameRow(y, x))).map((x) => ({ ...x, late: true })));
+        el.push(...re.filter((x) => !el.some((y) => sameRow(y, x))));
+      }
+      const lines = mergeLines(al, el);
+      out[i] = { font: a.data.pdf, w: c.width, h: c.height, lines, paras: parasOf(lines, c.width, c.height) };
+      c.width = c.height = 0;
+      part.delete(id); done++; show();
+    }
+  };
+  try {
+    setStatus("بيجهّز قارئ الكلام (أول مرة بتاخد شوية)…", 0);
+    const small = matchMedia("(pointer:coarse)").matches || (navigator.deviceMemory || 8) < 4;
+    const count = small || pages.length < 2 || (navigator.hardwareConcurrency || 2) < 6 ? 1 : 2;
+    await Promise.race([cancelled, loadScript("lib/ocr/tesseract.min.js").catch(() => { delete loaded["lib/ocr/tesseract.min.js"]; throw userErr(LIBFAIL); })]);
+    await Promise.race([cancelled, Promise.all(Array.from({ length: count }, (_, k) => lane(k)))]);
+    return out;
+  } finally {
+    stop = true;
+    workers.forEach((w) => w.terminate());
+    for (const d of docs.values()) d.then((x) => x.destroy(), () => {});
+    cancelBtn.hidden = true; makeBtn.hidden = false;
+  }
+}
+
+/* the picture the reader works on: PDF pages are drawn again at 200 DPI (the size it reads best) */
+async function ocrCanvas(p, docs) {
+  if (p.pdf) {
+    if (!docs.has(p.pdf.file)) docs.set(p.pdf.file, openPdf(p.pdf.file));
+    const page = await (await docs.get(p.pdf.file)).getPage(p.pdf.n);
+    const rotation = (page.rotate + p.rot) % 360;
+    const one = page.getViewport({ scale: 1, rotation });
+    const vp = page.getViewport({ scale: Math.min(200 / 72, 3508 / Math.max(one.width, one.height)), rotation });
+    const c = canvasOf(vp.width, vp.height);
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp, background: "#fff" }).promise;
+    page.cleanup();
+    return c;
+  }
+  const q = p.rot % 180 !== 0, iw = q ? p.h : p.w, ih = q ? p.w : p.h;
+  const s = Math.max(1, 2339 / Math.max(iw, ih));
+  return drawRotated(p, iw, ih, Math.round(iw * s), Math.round(ih * s));
+}
+
+/* text-high bands of dark rows that are not inside any line we already have */
+function unreadStrips(c, lines) {
+  const W = c.width, H = c.height, d = c.getContext("2d").getImageData(0, 0, W, H).data;
+  const hist = new Array(256).fill(0);
+  for (let i = 0; i < d.length; i += 4 * 97) hist[d[i + 1]]++;
+  let paper = 255, n = 0; const total = hist.reduce((a, b) => a + b, 0);
+  while (paper > 0 && (n += hist[paper]) < total * 0.5) paper--; // the usual brightness of the paper
+  const dark = paper * 0.6;
+  const covered = new Uint8Array(H);
+  for (const l of lines) if (l.conf >= 50) covered.fill(1, Math.max(0, Math.round(l.y0)), Math.min(H, Math.round(l.y1)));
+  const ink = new Int32Array(H), mx = Math.round(W * 0.03);
+  for (let y = 0; y < H; y++) if (!covered[y]) for (let x = mx, k = (y * W + mx) * 4; x < W - mx; x++, k += 4) if (d[k + 1] < dark) ink[y]++;
+  const strips = [], min = Math.max(8, W * 0.0085), isInk = (y) => ink[y] > min && ink[y] < W * 0.45; // a full-width row is a ruled line
+  for (let y = 0; y < H; y++) {
+    if (!isInk(y)) continue;
+    const from = y; let gap = 0;
+    while (y < H && gap < 5 && !covered[y]) { gap = isInk(y) ? 0 : gap + 1; y++; }
+    const h = y - gap - from;
+    if (h >= H * 0.005 && h <= H * 0.06) strips.push({ left: mx, top: Math.max(0, from - 10), width: W - 2 * mx, height: Math.min(H - Math.max(0, from - 10), h + 20) });
+  }
+  return strips.slice(0, 15);
+}
+
+const AR = /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/;
+const cleanText = (t) => t.replace(/[\u0000-\u0020\u200e\u200f\u202a-\u202e\u2066-\u2069\ufffe\uffff]/g, "");
+const avg = (ws) => ws.reduce((s, w) => s + w.conf * w.t.length, 0) / Math.max(1, ws.reduce((s, w) => s + w.t.length, 0));
+function lineFrom(words, extra) {
+  return { words, conf: avg(words), x0: Math.min(...words.map((w) => w.x0)), x1: Math.max(...words.map((w) => w.x1)),
+    y0: Math.min(...words.map((w) => w.y0)), y1: Math.max(...words.map((w) => w.y1)), ...extra };
+}
+function linesOf(data) {
+  const res = [];
+  for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
+    const words = l.words.map((w) => ({ t: cleanText(w.text).replace(/^[|¦]+|[|¦]+$/g, ""), conf: w.confidence, ...w.bbox }))
+      .filter((w) => /[^\p{M}|¦_]/u.test(w.t)); // table borders are not letters
+    if (words.length) res.push(lineFrom(words, { row: l.rowAttributes?.rowHeight || l.bbox.y1 - l.bbox.y0 }));
+  }
+  return res;
+}
+/* do two boxes cover each other by at least half of the smaller one? */
+const over = (a0, a1, b0, b1) => (Math.min(a1, b1) - Math.max(a0, b0)) / Math.max(1, Math.min(a1 - a0, b1 - b0));
+const sameRow = (a, b) => over(a.y0, a.y1, b.y0, b.y1) > 0.5 && over(a.x0, a.x1, b.x0, b.x1) > 0.3;
+
+function mergeLines(al, el) {
+  const used = new Set(), res = [];
+  for (const a of al) {
+    const rows = el.filter((e) => sameRow(a, e));
+    const good = rows.filter((e) => e.conf >= 80 && e.conf > a.conf + 12);
+    if (good.length && !a.words.some((w) => w.conf >= 85 && w.t.length > 2 && AR.test(w.t))) { // an English line
+      for (const e of good) if (!used.has(e)) { used.add(e); res.push(e); }
+      continue;
+    }
+    rows.forEach((e) => used.add(e));
+    let words = a.words.map((w) => ({ ...w }));
+    for (const e of rows.flatMap((r) => r.words)) {
+      const hit = words.filter((w) => over(w.x0, w.x1, e.x0, e.x1) > 0.5 && over(w.y0, w.y1, e.y0, e.y1) > 0.3);
+      const c = hit.length ? avg(hit) : 0;
+      if (hit.some((w) => w.eng && over(w.x0, w.x1, e.x0, e.x1) > 0.8)) continue;
+      const mash = hit.length && hit.every((w) => !AR.test(w.t)) && c < 75 && e.t.length > 3 && e.conf >= 50; // letters read as digits
+      const latin = /[A-Za-z]{2}/.test(e.t) && (mash || (e.conf >= (e.t.length > 3 ? 55 : 80) && c < 62 && e.conf > c + 8));
+      const number = /^[\d.,:%$/+-]*\d[\d.,:%$/+-]*$/.test(e.t) && e.conf >= 90 && e.conf > c + 5 && hit.every((w) => /\d/.test(w.t) || w.conf < 50);
+      if (!hit.length || !(latin || number)) continue;
+      // one wrong Arabic "word" may cover a few English ones: keep only what is not covered
+      words = words.filter((w) => !hit.includes(w) || w.eng);
+      words.push({ ...e, eng: true });
+    }
+    for (const w of words) if (AR.test(w.t)) { // the Arabic comma is often read as a hamza or a semicolon
+      if (w.conf < 80) w.t = w.t.replace(/[؛]?ء$/, "،");
+      if (w.conf < 88) w.t = w.t.replace(/؛$/, "،");
+    }
+    res.push(lineFrom(words, { row: a.row, late: a.late }));
+  }
+  for (const e of el) if (!used.has(e) && e.conf >= 80 && !res.some((x) => sameRow(x, e))) res.push({ ...e, late: true });
+  const keep = res.filter((l) => l.conf >= 50 && /[\p{L}\p{N}]/u.test(l.words.map((w) => w.t).join("")));
+  // lines found late go back to their place on the page
+  const out = keep.filter((l) => !l.late);
+  for (const l of keep.filter((x) => x.late)) {
+    const i = out.findIndex((x) => x.y0 > l.y0 && over(x.x0, x.x1, l.x0, l.x1) > 0.3);
+    out.splice(i < 0 ? out.length : i, 0, l);
+  }
+  for (const l of out) {
+    const all = l.words.map((w) => w.t).join(""), ar = (all.match(new RegExp(AR.source, "g")) || []).length;
+    l.rtl = ar > 0 && ar >= (all.match(/[A-Za-z]/g) || []).length * 0.5;
+    l.words.sort((a, b) => (l.rtl ? b.x1 - a.x1 : a.x0 - b.x0));
+    // a small dot at the start is a list bullet, not a letter or a zero
+    const f = l.words[0], h = l.y1 - l.y0;
+    if (l.words.length > 1 && f.t.length === 1 && f.y1 - f.y0 < h * 0.45 && f.x1 - f.x0 < h * 0.5 || (l.words.length > 1 && /^[٠.•·*°]+$/.test(f.t))) { f.t = "•"; l.bullet = true; }
+    // cells: words with a wide gap between them are table columns
+    const cells = [[]];
+    l.words.forEach((w, i) => {
+      const p = l.words[i - 1], gap = !p ? 0 : l.rtl ? p.x0 - w.x1 : w.x0 - p.x1;
+      if (gap > l.row * 1.6 && !(i === 1 && l.bullet)) { l.cols = true; cells.push([]); }
+      cells[cells.length - 1].push(w);
+    });
+    // one lone letter at the edge of a table row is its border
+    const border = (ws) => ws.length === 1 && /^\p{L}\p{M}*$/u.test(ws[0].t);
+    while (cells.length > 2 && border(cells[cells.length - 1])) cells.pop();
+    while (cells.length > 2 && border(cells[0])) cells.shift();
+    l.cells = cells.map((ws) => {
+      const out = []; // English words next to each other inside Arabic read left to right
+      let run = [];
+      for (const w of ws) {
+        if (l.rtl && /[A-Za-z]/.test(w.t) && !AR.test(w.t)) run.unshift(w.t);
+        else { out.push(...run, w.t); run = []; }
+      }
+      return [...out, ...run].join(" ");
+    });
+    l.text = l.cells.join("\t");
+  }
+  return out;
+}
+
+/* lines → paragraphs {text, rtl, center, pt} */
+function parasOf(lines, W, H) {
+  const ptPx = (W > H ? 842 : 595) / W, res = [];
+  const mid = (l) => (l.y0 + l.y1) / 2;
+  const steps = lines.slice(1).map((l, i) => mid(l) - mid(lines[i])).filter((d) => d > 0).sort((a, b) => a - b);
+  const step = steps[Math.floor(steps.length / 4)] || Infinity;
+  let cur = null, prev = null;
+  for (const [i, l] of lines.entries()) {
+    const near = lines.slice(Math.max(0, i - 6), i + 7).filter((x) => over(x.x0, x.x1, l.x0, l.x1) > 0.5);
+    const x0 = Math.min(...near.map((x) => x.x0)), x1 = Math.max(...near.map((x) => x.x1));
+    const center = Math.abs((l.x0 + l.x1) / 2 - W / 2) < W * 0.03 && l.x1 - l.x0 < W * 0.6 && !l.cols;
+    const dy = prev ? mid(l) - mid(prev) : 0;
+    if (!cur || cur.end || l.bullet || l.cols || center || cur.rtl !== l.rtl || dy < 0 || dy > step * 1.35 || Math.abs(l.row / prev.row - 1) > 0.3) {
+      cur = { t: [], rows: [], rtl: l.rtl, center, cells: l.cols ? l.cells : null };
+      res.push(cur);
+    }
+    cur.t.push(l.text); cur.rows.push(l.row);
+    // a line that stops well before the edge ends its paragraph
+    cur.end = center || l.cols || (l.rtl ? l.x0 - x0 : x1 - l.x1) > (x1 - x0) * 0.25;
+    prev = l;
+  }
+  return res.map((p) => ({ text: p.t.join(" "), rtl: p.rtl, center: p.center, cells: p.cells, head: p.t.length === 1, pt: p.rows.sort((a, b) => a - b)[p.rows.length >> 1] * ptPx }));
+}
+
+/* the invisible words over a page picture, so the PDF can be searched and copied from.
+   Arabic letters are written in the order they are seen (like Word does); PDF readers turn them back. */
+function visual(t) {
+  if (!AR.test(t)) return t;
+  return (t.match(/[\d\u0660-\u0669]+(?:[.,:/][\d\u0660-\u0669]+)*|[A-Za-z]+|[\s\S]/gu) || []).reverse().join("");
+}
+function textLayer(pdf, page, fontRef, r, ox, oy, k) {
+  const name = page.node.newFontDictionary("SmsmText", fontRef).toString();
+  const f = (n) => n.toFixed(3);
+  const ops = ["q BT 3 Tr"];
+  for (const l of r.lines) {
+    const size = Math.max(1, (l.y1 - l.y0) * k), y = oy + (r.h - l.y1) * k + size * 0.2;
+    const put = (t, x0, x1) => {
+      const w = Math.max(0.5, (x1 - x0) * k); // every letter of this font is half its size wide
+      ops.push(`${f((w / (t.length * size * 0.5)) * 100)} Tz 1 0 0 1 ${f(ox + x0 * k)} ${f(y)} Tm <${[...Array(t.length).keys()].map((i) => t.charCodeAt(i).toString(16).padStart(4, "0")).join("")}> Tj`);
+    };
+    ops.push(`${name} ${f(size)} Tf`);
+    const ws = [...l.words].sort((a, b) => a.x0 - b.x0);
+    ws.forEach((w, i) => {
+      put(visual(w.t), w.x0, w.x1);
+      if (ws[i + 1] && ws[i + 1].x0 > w.x1) put(" ", w.x1, ws[i + 1].x0);
+    });
+  }
+  ops.push("ET Q");
+  page.node.addContentStream(pdf.context.register(pdf.context.flateStream(ops.join("\n"))));
+}
+
+/* ---------- Word file ---------- */
+async function buildWord(read) {
+  setStatus("بيكتب ملف الـ Word…", 0.95);
+  await loadScript("lib/jszip.min.js");
+  const zip = new JSZip(), rels = [];
+  // sizes close to the usual size of the document become the same size
+  const pts = read.flatMap((r) => r.paras.flatMap((p) => Array(Math.ceil(p.text.length / 40)).fill(p.pt))).sort((a, b) => a - b);
+  const mid = pts[pts.length >> 1] || 12;
+  const sizeOf = (p) => Math.round(2 * Math.max(9, Math.min(40, p.head && (p.center || !p.rtl) && p.pt > mid * 1.25 ? p.pt : mid)));
+  const run = (t, rtl, sz) => `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${rtl ? "<w:rtl/>" : ""}</w:rPr>${t.split("\t").map((x) => `<w:t xml:space="preserve">${esc(x)}</w:t>`).join("<w:tab/>")}</w:r>`;
+  const body = [];
+  for (const [i, r] of read.entries()) {
+    const brk = i ? "<w:pageBreakBefore/>" : "";
+    if (!r.paras.length) {
+      const p = pages[i], q = p.rot % 180 !== 0, iw = q ? p.h : p.w, ih = q ? p.w : p.h, id = rels.length + 1;
+      zip.file(`word/media/p${id}.jpg`, await toBlob(await drawRotated(p, iw, ih, iw, ih), 0.9));
+      rels.push(`<Relationship Id="rId${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p${id}.jpg"/>`);
+      const s = Math.min(451 / iw, 690 / ih) * 12700, cx = Math.round(iw * s), cy = Math.round(ih * s);
+      body.push(`<w:p><w:pPr>${brk}<w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="page ${i + 1}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="page ${i + 1}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`);
+      continue;
+    }
+    const inner = (text, rtl, sz) => {
+      // inside Arabic text, English words are their own left-to-right runs
+      const parts = rtl ? text.split(/([A-Za-z][A-Za-z0-9@._:/+-]*(?:\s+[A-Za-z][A-Za-z0-9@._:/+-]*)*)/) : [text];
+      return parts.map((t, j) => (t ? run(t, rtl && j % 2 === 0, sz) : "")).join("");
+    };
+    for (let k = 0; k < r.paras.length; k++) {
+      const p = r.paras[k], sz = sizeOf(p);
+      let end = k;
+      if (p.cells) while (r.paras[end + 1]?.cells?.length === p.cells.length) end++;
+      if (end > k) { // rows with the same number of columns, one after the other: a table
+        const rows = r.paras.slice(k, end + 1), n = p.cells.length, cw = Math.floor(9026 / n), rtl = rows.some((x) => x.rtl);
+        const cell = (t) => `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/></w:tcPr><w:p>${rtl ? "<w:pPr><w:bidi/></w:pPr>" : ""}${inner(t, rtl, sz)}</w:p></w:tc>`;
+        const side = (x) => `<w:${x} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`;
+        if (brk && !k) body.push(`<w:p><w:pPr>${brk}<w:spacing w:after="0"/></w:pPr></w:p>`);
+        body.push(`<w:tbl><w:tblPr>${rtl ? "<w:bidiVisual/>" : ""}<w:tblW w:w="${cw * n}" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(side).join("")}</w:tblBorders></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${cw}"/>`.repeat(n)}</w:tblGrid>${rows.map((x) => `<w:tr>${(rtl && !x.rtl ? [...x.cells].reverse() : x.cells).map(cell).join("")}</w:tr>`).join("")}</w:tbl><w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>`);
+        k = end;
+        continue;
+      }
+      body.push(`<w:p><w:pPr>${k ? "" : brk}${p.rtl ? "<w:bidi/>" : ""}<w:spacing w:after="140" w:line="300" w:lineRule="auto"/>${p.center ? '<w:jc w:val="center"/>' : ""}</w:pPr>${inner(p.text, p.rtl, sz)}</w:p>`);
+    }
+  }
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', PK = "http://schemas.openxmlformats.org/package/2006/";
+  zip.file("[Content_Types].xml", `${H}<Types xmlns="${PK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  zip.file("_rels/.rels", `${H}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file("word/_rels/document.xml.rels", `${H}<Relationships xmlns="${PK}relationships">${rels.join("")}</Relationships>`);
+  zip.file("word/document.xml", `${H}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 }
 async function drawRotated(p, iw, ih, cw, ch) {
   const url = URL.createObjectURL(p.blob);
