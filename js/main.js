@@ -530,6 +530,7 @@ function playHTML(app) {
         <h1>${esc(p.title || app.name)}</h1>
       </div>
       <div class="play-tools">
+        ${canInstall(app) ? `<button class="btn btn-primary btn-sm" data-install>${icon("download")}ثبّتها على الموبايل</button>` : ""}
         <button class="btn btn-ghost btn-sm" data-fullscreen>${icon("expand")}ملء الشاشة</button>
         ${app.downloadUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(app.downloadUrl)}" download="${esc(app.fileName || "")}" rel="noopener">${icon("download")}${isAndroid(app) ? "نسخة الموبايل" : "نسخة الكمبيوتر"}</a>` : ""}
       </div>
@@ -837,6 +838,10 @@ async function route({ restore = false } = {}) {
     const stage = $("#play-stage");
     const frame = $("iframe", stage);
     frame.addEventListener("load", () => stage.classList.add("ready"), { once: true });
+    if (canInstall(app)) {
+      $("[data-install]", pageView)?.addEventListener("click", () => installGame(stage));
+      frame.addEventListener("load", () => showInstall(true)); // the game's own menu has the button too
+    }
     $("[data-fullscreen]", pageView)?.addEventListener("click", () => toggleFullscreen(stage));
     $("[data-exit-immersive]", pageView)?.addEventListener("click", () => setImmersive("user", false));
     setHomeScreenApp(app);
@@ -902,9 +907,10 @@ window.addEventListener("popstate", () => route({ restore: parseRoute().view ===
 
 // a game in the play page can ask for the whole screen on phones (where real full screen isn't there, like iPhone)
 window.addEventListener("message", (e) => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== "play:immersive") return;
+  if (e.origin !== location.origin || !e.data || !["play:immersive", "play:install"].includes(e.data.type)) return;
   const frame = $("#play-stage iframe");
   if (!frame || e.source !== frame.contentWindow) return;
+  if (e.data.type === "play:install") return void installGame($("#play-stage"));
   setImmersive("game", e.data.on);
 });
 /* ---------------- full screen on the play page ----------------
@@ -914,7 +920,9 @@ window.addEventListener("message", (e) => {
    The game itself can also ask to cover the page while playing on a phone ("play:immersive"). */
 const imm = { user: false, game: false };
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const STANDALONE = IS_IOS && (navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const STANDALONE = (IS_IOS && navigator.standalone === true) ||
+  ((IS_IOS || IS_ANDROID) && !document.fullscreenElement && matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
 function applyImmersive() {
   const on = imm.user || imm.game, root = document.documentElement;
   if (IS_IOS && on !== root.classList.contains("ios-cover")) {
@@ -925,7 +933,7 @@ function applyImmersive() {
     scrollToY(on ? 0 : imm.scrollY);
   }
   document.body.classList.toggle("play-immersive", on);
-  document.body.classList.toggle("play-imm-user", imm.user && !imm.game); // the ✕ only shows when the person turned it on
+  document.body.classList.toggle("play-imm-user", imm.user && !imm.game && !(IS_ANDROID && STANDALONE)); // the ✕ only shows when the person turned it on
 }
 function setImmersive(who, on) {
   imm[who] = !!on;
@@ -958,8 +966,78 @@ function homeScreenTip(stage) {
   clearTimeout(tip._t);
   tip._t = setTimeout(() => (tip.hidden = true), 14000);
 }
+/* ---------------- put a game on the phone's home screen ----------------
+   Only for games with play.install in apps-data.js, only on phones, and not inside the installed app itself.
+   Android (Chrome, Edge…): the browser hands us its own install window (beforeinstallprompt).
+   iPhone, and browsers without that window: we show where the browser's own button is. */
+let installPrompt = null;
+function canInstall(app) {
+  return !!(app.play && app.play.install) && (IS_IOS || IS_ANDROID) && !STANDALONE;
+}
+function showInstall(on) {
+  const b = $("[data-install]");
+  if (b) b.hidden = !on;
+  $("#play-stage iframe")?.contentWindow?.postMessage({ type: "play:can-install", on }, location.origin);
+}
+window.addEventListener("beforeinstallprompt", (e) => {
+  if (!IS_ANDROID) return;
+  e.preventDefault(); // our button opens it
+  installPrompt = e;
+});
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  showInstall(false);
+  const stage = $("#play-stage");
+  if (stage) installTip(stage, "✅ اللعبة بتنزل على شاشة موبايلك… افتحها من الأيقونة.", "✅ The game is being added to your phone… open it from its icon.");
+});
+async function installGame(stage) {
+  for (let i = 0; i < 12 && IS_ANDROID && !installPrompt; i++) await new Promise((r) => setTimeout(r, 100)); // tapped very early
+  if (installPrompt) {
+    const e = installPrompt;
+    installPrompt = null; // each one works once; the browser sends another if the person says no
+    try { await e.prompt(); return; } catch { /* show them the way instead */ }
+  }
+  const ua = navigator.userAgent;
+  if (/; wv\)|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Bytedance|Snapchat/i.test(ua) || (IS_IOS && !/Safari\//.test(ua))) {
+    const [ar, en] = IS_IOS ? ["سفاري", "Safari"] : ["كروم", "Chrome"];
+    return installTip(stage, `📲 مش هينفع من جوه التطبيق ده. افتح القايمة ⋯ واختار <b>«فتح في المتصفح»</b> (${ar})، ودوس الزرار ده تاني هناك.`,
+      `📲 It can’t be done inside this app. Open the ⋯ menu, choose <b>“Open in browser”</b> (${en}), then tap this button again there.`);
+  }
+  if (IS_IOS) {
+    const share = P('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>');
+    return installTip(stage, `📲 دوس زرار المشاركة ${share} في المتصفح (لو مش باين دوس ⋯ الأول)، وبعدين <b>«إضافة إلى الشاشة الرئيسية»</b>.`,
+      `📲 Tap the browser’s Share button ${share} (if you can’t see it, tap ⋯ first), then <b>“Add to Home Screen”</b>.`);
+  }
+  installTip(stage, "📲 افتح قايمة المتصفح (⋮ أو ☰) ودوس <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت»</b>. ولو ثبّتها قبل كده هتلاقيها وسط تطبيقاتك.",
+    "📲 Open the browser menu (⋮ or ☰) and tap <b>“Add to Home screen”</b> or <b>“Install”</b>. Already installed? Look among your apps.");
+}
+// says it in the language the game is showing
+function installTip(stage, ar, en) {
+  let english = false;
+  try { english = $("iframe", stage).contentDocument.documentElement.lang === "en"; } catch { /* Arabic then */ }
+  const tip = $(".play-tip", stage);
+  tip.dir = english ? "ltr" : "rtl";
+  tip.innerHTML = `<p>${english ? en : ar}</p><button type="button">${english ? "OK" : "تمام"}</button>`;
+  tip.hidden = false;
+  $("button", tip).addEventListener("click", () => (tip.hidden = true));
+  clearTimeout(tip._t);
+  tip._t = setTimeout(() => (tip.hidden = true), 20000);
+  stage.scrollIntoView({ block: "nearest" });
+}
+// Android: the file that tells the browser this page can be installed (only while the game's page is open)
+function setInstallFile(app) {
+  if (!IS_ANDROID) return;
+  $('link[rel="manifest"]', document.head)?.remove();
+  installPrompt = null;
+  if (!app?.play?.install) return;
+  const l = document.createElement("link");
+  l.rel = "manifest";
+  l.href = url(app.play.install.manifest);
+  document.head.append(l);
+}
 // name + icon the iPhone uses when the play page is added to the Home Screen
 function setHomeScreenApp(app) {
+  setInstallFile(app);
   if (!IS_IOS) return;
   const head = document.head;
   let title = $('meta[name="apple-mobile-web-app-title"]', head);
@@ -969,7 +1047,7 @@ function setHomeScreenApp(app) {
   title.content = app.name;
   if (!app.icon) { icon?.remove(); return; }
   if (!icon) { icon = document.createElement("link"); icon.rel = "apple-touch-icon"; head.append(icon); }
-  icon.href = url(app.icon);
+  icon.href = url(app.play?.install?.appleIcon || app.icon);
 }
 
 route();

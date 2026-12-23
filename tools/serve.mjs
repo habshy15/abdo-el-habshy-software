@@ -9,7 +9,7 @@ const root = normalize(fileURLToPath(new URL("..", import.meta.url)));
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
-  ".json": "application/json", ".txt": "text/plain; charset=utf-8",
+  ".json": "application/json", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8",
 };
 const port = +process.env.PORT || 5173;
 

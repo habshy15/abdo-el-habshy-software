@@ -1,0 +1,36 @@
+{
+  "id": "/play/bomb-party",
+  "name": "القنبلة - Bomb Party",
+  "short_name": "القنبلة",
+  "description": "لعبة 3D مضحكة: قنبلة موقوتة بتتنقل من واحد للتاني",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/play/bomb-party",
+  "scope": "/play/bomb-party",
+  "display": "fullscreen",
+  "background_color": "#8fd3ff",
+  "theme_color": "#7b4dff",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "/assets/apps/bomb-party/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/apps/bomb-party/app-full.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/apps/bomb-party/app-round.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
