@@ -155,12 +155,12 @@ window.APPS = [
 
     platform: "Android 7 أو أحدث",
     offline: true,
-    version: "1.0.4",
+    version: "1.0.5",
     size: "33 ميجا",
     signed: false,
     released: "ديسمبر 2026",
-    apkFileName: "RakaaAdhan-1.0.4.apk",
-    androidUrl: "https://github.com/habshy15/abdo-el-habshy-software/releases/download/rakati-v1.0.4/RakaaAdhan-1.0.4.apk",
+    apkFileName: "RakaaAdhan-1.0.5.apk",
+    androidUrl: "https://github.com/habshy15/abdo-el-habshy-software/releases/download/rakati-v1.0.5/RakaaAdhan-1.0.5.apk",
 
     description: [
       "ركعة وأذان بيساعدك ماتلتبسش في عدد الركعات. حط الموبايل قدامك على الأرض مكان سجودك، وكل ما جبهتك تقرّب من حساس القرب بيهتز ويحسب سجدة، وكل سجدتين = ركعة.",
@@ -195,7 +195,7 @@ window.APPS = [
     ],
 
     changelog: [
-      { version: "1.0.4", date: "ديسمبر 2026", notes: ["التطبيق بقى اسمه «ركعة وأذان» بدل «ركعاتي»."] },
+      { version: "1.0.5", date: "ديسمبر 2026", notes: ["التطبيق بقى اسمه «ركعة وأذان» بدل «ركعاتي»، بأيقونة جديدة."] },
       { version: "1.0.3", date: "ديسمبر 2026", notes: [
         "الأذان بيدق في الثانية المكتوبة نفسها، بدل ما كان ممكن يسبقها بأقل من دقيقة.",
         "المواعيد مظبوطة على تقويم الهيئة المصرية العامة للمساحة.",
